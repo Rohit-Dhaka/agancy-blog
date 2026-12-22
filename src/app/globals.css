@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+:root {
+  --neutral-0: #ffffff;
+  --neutral-50: #f8f9fa;
+  --neutral-100: #f5f5f6;
+  --neutral-150: #e9e9ec;
+  --neutral-200: #dedee2;
+  --neutral-300: #c6c6cc;
+  --neutral-400: #9d9ea4;
+  --neutral-500: #797980;
+  --neutral-600: #58585e;
+  --neutral-700: #36363b;
+  --neutral-800: #222225;
+  --neutral-900: #18181a;
+  --neutral-950: #101011;
+  --neutral-1000: #000000;
+
+  --c-canvas: var(--neutral-0);
+  --c-surface: var(--neutral-50);
+  --c-foreground: var(--neutral-900);
+  --c-muted: var(--neutral-600);
+  --c-default: var(--neutral-150);
+  --c-primary: #7c3aed;
+  --c-primary-foreground: var(--neutral-0);
+  --c-success: #22c55e;
+  --c-warning: #f59e0b;
+  --c-danger: #ef4444;
+  --c-info: #3b82f6;
+}
+
+/* Only these semantic colors can be used in components */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-foreground: var(--c-foreground);
+  --color-muted: var(--c-muted);
+  --color-default: var(--c-default);
+  --color-primary: var(--c-primary);
+  --color-primary-foreground: var(--c-primary-foreground);
+  --color-success: var(--c-success);
+  --color-warning: var(--c-warning);
+  --color-danger: var(--c-danger);
+  --color-info: var(--c-info);
+
+  --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Blog article text */
+.prose-post {
+  font-size: var(--prose-size, 1.0625rem);
+  max-width: 44rem;
+  margin-inline: auto;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.prose-post > * + * {
+  margin-top: 1.1rem;
+}
+.prose-post h2 {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 700;
+  margin-top: 2.5rem;
+  scroll-margin-top: 6rem;
+}
+.prose-post h3 {
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  line-height: 1.3;
+  font-weight: 700;
+  margin-top: 1.75rem;
+  scroll-margin-top: 6rem;
+}
+.prose-post ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.prose-post ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.prose-post li + li {
+  margin-top: 0.4rem;
+}
+.prose-post li > p {
+  margin: 0;
+}
+.prose-post blockquote {
+  border-left: 3px solid var(--c-primary);
+  padding-left: 1rem;
+  color: var(--c-muted);
+  font-style: italic;
+}
+.prose-post pre {
+  background: var(--c-surface);
+  border: 1px solid var(--c-default);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.prose-post code {
+  background: var(--c-surface);
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.9em;
+}
+.prose-post pre code {
+  background: none;
+  padding: 0;
+}
+.prose-post a {
+  color: var(--c-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-post img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+.prose-post hr {
+  border-color: var(--c-default);
+  margin-block: 2rem;
+}
+.prose-post iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+/* Swiper */
+.swiper {
+  --swiper-theme-color: var(--c-primary);
+  --swiper-navigation-size: 16px;
+}
+.swiper-button-prev,
+.swiper-button-next {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: var(--c-primary);
+  color: var(--c-primary-foreground);
+}
+.hero-swiper .swiper-button-prev {
+  left: 0;
+}
+.hero-swiper .swiper-button-next {
+  right: 0;
+}
+.swiper-pagination-bullet-active {
+  background: var(--c-primary);
+}
+
+/* Link that appears when you hover a heading */
+.prose-post .heading-anchor {
+  margin-left: 0.5rem;
+  text-decoration: none;
+  opacity: 0;
+}
+.prose-post h2:hover .heading-anchor,
+.prose-post h3:hover .heading-anchor,
+.prose-post .heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* Code block with a copy button */
+.prose-post .code-block {
+  position: relative;
+}
+.prose-post .code-block pre {
+  padding-top: 2.5rem;
+}
+
+/* Reader settings (saved in the browser, set on the <html> tag by reading-settings.tsx) */
+html[data-size="1"] {
+  --prose-size: 0.9375rem;
+}
+html[data-size="2"] {
+  --prose-size: 1rem;
+}
+html[data-size="4"] {
+  --prose-size: 1.1875rem;
+}
+html[data-size="5"] {
+  --prose-size: 1.3125rem;
+}
+html[data-width="narrow"] .prose-post {
+  max-width: 34rem;
+}
+html[data-width="wide"] .prose-post {
+  max-width: none;
+}
+
+/* Dark mode: only the semantic colors change, so no component needs its own dark styles */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: var(--neutral-950);
+  --c-surface: var(--neutral-900);
+  --c-foreground: var(--neutral-50);
+  --c-muted: var(--neutral-400);
+  --c-default: var(--neutral-800);
+  --c-primary: #a78bfa;
+  --c-primary-foreground: var(--neutral-950);
+}

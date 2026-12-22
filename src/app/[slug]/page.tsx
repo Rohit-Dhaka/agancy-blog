@@ -1,0 +1,295 @@
+import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { Avatar } from "@/components/blog-card";
+import { BlogSlider } from "@/components/blog-slider";
+import { FloatingAuthor } from "@/components/floating-author";
+import { PostContent } from "@/components/post-content";
+import { ReadingProgress } from "@/components/reading-progress";
+import { ShareButtons } from "@/components/share-buttons";
+import { TableOfContents } from "@/components/table-of-contents";
+import { ViewCount } from "@/components/view-count";
+import { getPost, getSlugs } from "@/lib/api";
+import { SITE_NAME, SITE_URL, WEBSITE_URL } from "@/lib/config";
+import { indexHeadings } from "@/lib/content";
+import { cloudUrl, formatDate } from "@/lib/format";
+import { BookmarkButton } from "@/components/bookmark-button";
+
+export const revalidate = 3600;
+
+type Props = { params: Promise<{ slug: string }> };
+
+// Pages of existing posts are built ahead of time. If the API is down at build time, they are built on the first visit.
+export async function generateStaticParams() {
+  try {
+    const { posts } = await getSlugs();
+    return posts.map((post) => ({ slug: post.slug }));
+  } catch (error) {
+    console.warn("generateStaticParams: could not load slugs", error);
+    return [];
+  }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await getPost(slug);
+  if (!result || "redirectTo" in result) return {};
+
+  const { post } = result;
+  const title = post.seo.metaTitle || post.title;
+  const description = post.seo.metaDescription || post.excerpt || undefined;
+  const image = post.seo.ogImage ?? post.coverImage;
+  const images = image ? [{ url: cloudUrl(image.url, "c_fill,w_1200,h_630,f_auto,q_auto"), width: 1200, height: 630 }] : undefined;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/${post.slug}` },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      url: `/${post.slug}`,
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+      authors: post.authors.length > 0 ? post.authors.map((author) => author.name) : undefined,
+      images,
+    },
+    twitter: { card: "summary_large_image", title, description, images: images?.map((item) => item.url) },
+  };
+}
+
+/* ---------- Need a website card ---------- */
+function CtaCard({ compact = false }: { compact?: boolean }) {
+  return (
+    <section aria-label="Start a project" className="rounded-2xl bg-primary p-5 text-primary-foreground">
+      <h2 className="font-heading text-xl font-bold">Need a website like this?</h2>
+      <p className="mt-2 text-sm opacity-90">Tell us about your project and get a free consultation from our team.</p>
+      {!compact && (
+        <ul className="mt-3 space-y-1 text-sm opacity-90">
+          <li>Website development</li>
+          <li>Mobile apps and software</li>
+          <li>SEO and speed optimization</li>
+        </ul>
+      )}
+      <a
+        href={`${WEBSITE_URL}/contact`}
+        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-canvas px-5 py-2.5 text-sm font-semibold text-primary hover:opacity-90"
+      >
+        Start your project
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </a>
+    </section>
+  );
+}
+
+/* ---------- Share card ---------- */
+function ShareCard({ url, title }: { url: string; title: string }) {
+  return (
+    <section aria-label="Share this article" className="rounded-2xl border border-default p-4">
+      <h2 className="mb-3 font-heading text-base font-bold">Share this article</h2>
+      <ShareButtons url={url} title={title} />
+    </section>
+  );
+}
+
+export default async function PostPage({ params }: Props) {
+  const { slug } = await params;
+  const result = await getPost(slug);
+
+  if (!result) notFound();
+  // The slug was changed in the software. The old link moves to the new one.
+  if ("redirectTo" in result) permanentRedirect(`/${result.redirectTo}`);
+
+  const { post, related } = result;
+  const { headings, ids } = indexHeadings(post.content);
+  const url = `${SITE_URL}/${post.slug}`;
+  const cover = post.coverImage;  
+
+  const coverWidth = Math.min(cover?.width ?? 1200, 1400);
+  const coverHeight = Math.round((coverWidth * (cover?.height ?? 675)) / (cover?.width ?? 1200));
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: post.title,
+      description: post.seo.metaDescription || post.excerpt,
+      image: cover ? [cloudUrl(cover.url, "c_limit,w_1400,f_auto,q_auto")] : undefined,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+            author:
+        post.authors.length > 0
+          ? post.authors.map((author) => ({ "@type": "Person", name: author.name, jobTitle: author.role }))
+          : undefined,
+      publisher: { "@type": "Organization", name: SITE_NAME },
+      mainEntityOfPage: url,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Blog", item: SITE_URL },
+        ...(post.category
+          ? [{ "@type": "ListItem", position: 2, name: post.category.name, item: `${SITE_URL}/?category=${post.category.slug}` }]
+          : []),
+        { "@type": "ListItem", position: post.category ? 3 : 2, name: post.title, item: url },
+      ],
+    },
+  ];
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        // "<" is escaped so the text can never close the script tag
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+
+      <div className="mx-auto max-w-6xl px-4 py-8">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <Link href="/" className="hover:text-primary">
+            Blog
+          </Link>
+          {post.category && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link href={`/?category=${post.category.slug}`} className="hover:text-primary">
+                {post.category.name}
+              </Link>
+            </>
+          )}
+        </nav>
+
+        {/* Left: sirf blog. Right (sirf desktop): author, contents, CTA, share */}
+        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <article className="min-w-0">
+            <header>
+              <h1 className="font-heading text-3xl leading-tight font-bold break-words md:text-5xl">{post.title}</h1>
+              {post.excerpt && <p className="mt-4 text-lg text-muted">{post.excerpt}</p>}
+              <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+                              {post.authors.length > 0 && (
+                  <span className="font-medium text-foreground">{post.authors.map((author) => author.name).join(", ")}</span>
+                )}
+             
+                <span>{post.readingTimeMinutes} min read</span>
+                
+                <ViewCount slug={post.slug} initial={post.views} />
+              </p>
+                            <div className="mt-4">
+                <BookmarkButton slug={post.slug} title={post.title} variant="full" />
+              </div>
+            </header>
+
+            {cover && (
+              <Image
+                src={cloudUrl(cover.url, "c_limit,w_1400,f_auto,q_auto")}
+                alt={cover.alt || post.title}
+                width={coverWidth}
+                height={coverHeight}
+                priority
+                unoptimized
+                sizes="(min-width: 1024px) 760px, 100vw"
+                className="mt-8 h-auto w-full rounded-2xl"
+              />
+            )}
+                        {post.summary && (
+              <section aria-labelledby="summary-heading" className="mt-8 rounded-2xl border border-default bg-surface p-5">
+                <h2 id="summary-heading" className="font-heading text-base font-bold">
+                  Quick summary
+                </h2>
+                <p className="mt-2 text-muted">{post.summary}</p>
+              </section>
+            )}
+
+            <div className="mt-8">
+              <PostContent doc={post.content} ids={ids} />
+            </div>
+
+            {/* Blog ke neeche: sirf tags */}
+            {post.tags.length > 0 && (
+              <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-default pt-6">
+                <span className="text-sm font-semibold">Tags:</span>
+                {post.tags.map((tag) => (
+                  <Link
+                    key={tag.slug}
+                    href={`/?q=${encodeURIComponent(tag.name)}`}
+                    className="rounded-full bg-surface px-3 py-1 text-sm text-muted hover:bg-primary hover:text-primary-foreground"
+                  >
+                    #{tag.name}
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {/* Sirf mobile/tablet: share card aur CTA card blog ke neeche */}
+            <div className="mt-8 space-y-6 lg:hidden">
+              <ShareCard url={url} title={post.title} />
+              <CtaCard compact />
+            </div>
+          </article>
+
+          {/* Sirf desktop: sticky sidebar. Scrollbar chhupa hai, zyada lamba ho to andar scroll hota hai */}
+          <aside
+            aria-label="Article details"
+            className="hidden space-y-6 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+                     <section aria-label="Authors" className="rounded-2xl border border-default p-4">
+              {post.authors.length === 0 ? (
+                <p className="font-heading font-bold">{SITE_NAME}</p>
+              ) : (
+                <div className={`flex gap-3 ${post.authors.length > 2 ? "flex-col items-start" : "items-center"}`}>
+                  {/* Photos side by side, each one overlapping the one before it */}
+                  <div className="flex shrink-0 -space-x-3">
+                    {post.authors.map((author) => (
+                      <span key={author.slug} title={author.name} className="inline-flex rounded-full ring-2 ring-canvas">
+                        <Avatar author={author} size={44} />
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="min-w-0 space-y-1">
+                    {post.authors.map((author) => (
+                      <div key={author.slug} className="min-w-0">
+                        <p className="truncate text-sm leading-tight font-semibold">{author.name}</p>
+                        {author.role && <p className="truncate text-xs text-muted">{author.role}</p>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* 2. Table of contents */}
+            <TableOfContents headings={headings} />
+
+            {/* 3. Need a website card */}
+            <CtaCard />
+
+            {/* 4. Share */}
+            <ShareCard url={url} title={post.title} />
+          </aside>
+        </div>
+      </div>
+
+      {/* Sabse neeche, poori width: related blogs ka slider */}
+      {related.length > 0 && (
+        <section aria-labelledby="related-heading" className="border-t border-default bg-surface py-12">
+          <div className="mx-auto max-w-6xl px-4">
+            <h2 id="related-heading" className="mb-6 font-heading text-2xl font-bold">
+              Related articles
+            </h2>
+            <BlogSlider posts={related} variant="related" />
+          </div>
+        </section>
+      )}
+
+      {/* Mobile: draggable author, progress ring, percent aur contents ka arrow */}
+              <FloatingAuthor author={post.authors[0]} headings={headings} />
+
+            <ReadingProgress targetId="post-content" />
+    </>
+  );
+}
