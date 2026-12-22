@@ -16,6 +16,8 @@ import { SITE_NAME, SITE_URL, WEBSITE_URL } from "@/lib/config";
 import { indexHeadings } from "@/lib/content";
 import { cloudUrl, formatDate } from "@/lib/format";
 import { BookmarkButton } from "@/components/bookmark-button";
+import { SelectionToolbar } from "@/components/selection-toolbar";
+import { ListenButton } from "@/components/listen-button";
 
 export const revalidate = 3600;
 
@@ -178,8 +180,9 @@ export default async function PostPage({ params }: Props) {
                 
                 <ViewCount slug={post.slug} initial={post.views} />
               </p>
-                            <div className="mt-4">
+                            <div className="mt-4 flex flex-wrap items-center gap-2">
                 <BookmarkButton slug={post.slug} title={post.title} variant="full" />
+                <ListenButton targetId="post-content" title={post.title} />
               </div>
             </header>
 
@@ -287,9 +290,9 @@ export default async function PostPage({ params }: Props) {
       )}
 
       {/* Mobile: draggable author, progress ring, percent aur contents ka arrow */}
-              <FloatingAuthor author={post.authors[0]} headings={headings} />
-
-            <ReadingProgress targetId="post-content" />
+      <FloatingAuthor author={post.authors[0]} headings={headings} />
+      <SelectionToolbar targetId="post-content" title={post.title} url={url} />
+    <ReadingProgress targetId="post-content" />
     </>
   );
 }

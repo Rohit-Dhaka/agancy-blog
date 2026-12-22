@@ -233,3 +233,33 @@ html[data-theme="dark"] {
   --c-primary: #a78bfa;
   --c-primary-foreground: var(--neutral-950);
 }
+
+/* Glossary: dotted underline, the meaning shows on hover, keyboard focus or tap */
+.prose-post .glossary-term {
+  position: relative;
+  border-bottom: 1px dotted var(--c-primary);
+  cursor: help;
+}
+.prose-post .glossary-tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  background: var(--c-foreground);
+  color: var(--c-canvas);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+}
+.prose-post .glossary-term:hover .glossary-tip,
+.prose-post .glossary-term:focus .glossary-tip {
+  display: block;
+}
