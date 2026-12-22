@@ -1,8 +1,7 @@
 import { Menu } from "lucide-react";
 import Link from "next/link";
 import { SITE_NAME, WEBSITE_URL } from "@/lib/config";
-import { ReadingSettings } from "./reading-settings";
-import { SavedLink } from "./saved-link";
+
 
 const links = [
   { label: "Home", href: WEBSITE_URL },
@@ -38,8 +37,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <SavedLink />
-          <ReadingSettings />
+      
 
           {/* Mobile menu without JavaScript */}
           <details className="relative md:hidden">

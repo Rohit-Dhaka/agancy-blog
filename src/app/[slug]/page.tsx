@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Clock, X } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,6 +18,8 @@ import { cloudUrl, formatDate } from "@/lib/format";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { SelectionToolbar } from "@/components/selection-toolbar";
 import { ListenButton } from "@/components/listen-button";
+import { ReadingSettings } from "@/components/reading-settings";
+import { SavedLink } from "@/components/saved-link";
 
 export const revalidate = 3600;
 
@@ -43,7 +45,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = post.seo.metaTitle || post.title;
   const description = post.seo.metaDescription || post.excerpt || undefined;
   const image = post.seo.ogImage ?? post.coverImage;
-  const images = image ? [{ url: cloudUrl(image.url, "c_fill,w_1200,h_630,f_auto,q_auto"), width: 1200, height: 630 }] : undefined;
+  const images = image
+    ? [
+        {
+          url: cloudUrl(image.url, "c_fill,w_1200,h_630,f_auto,q_auto"),
+          width: 1200,
+          height: 630,
+        },
+      ]
+    : undefined;
 
   return {
     title,
@@ -56,21 +66,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/${post.slug}`,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
-      authors: post.authors.length > 0 ? post.authors.map((author) => author.name) : undefined,
+      authors:
+        post.authors.length > 0
+          ? post.authors.map((author) => author.name)
+          : undefined,
       images,
     },
-    twitter: { card: "summary_large_image", title, description, images: images?.map((item) => item.url) },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: images?.map((item) => item.url),
+    },
   };
 }
 
 /* ---------- Need a website card ---------- */
 function CtaCard({ compact = false }: { compact?: boolean }) {
   return (
-    <section aria-label="Start a project" className="rounded-2xl bg-primary p-5 text-primary-foreground">
-      <h2 className="font-heading text-xl font-bold">Need a website like this?</h2>
-      <p className="mt-2 text-sm opacity-90">Tell us about your project and get a free consultation from our team.</p>
+    <section
+      aria-label="Start a project"
+      className="rounded-2xl bg-primary p-4 text-primary-foreground"
+    >
+      <h2 className="font-heading text-lg font-bold">
+        Need a website like this?
+      </h2>
+      <p className="mt-1 text-sm opacity-90">
+        Get a free consultation from our team.
+      </p>
       {!compact && (
-        <ul className="mt-3 space-y-1 text-sm opacity-90">
+        <ul className="mt-2 text-sm opacity-90">
           <li>Website development</li>
           <li>Mobile apps and software</li>
           <li>SEO and speed optimization</li>
@@ -78,7 +103,7 @@ function CtaCard({ compact = false }: { compact?: boolean }) {
       )}
       <a
         href={`${WEBSITE_URL}/contact`}
-        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-canvas px-5 py-2.5 text-sm font-semibold text-primary hover:opacity-90"
+        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm font-semibold text-primary hover:opacity-90"
       >
         Start your project
         <ArrowRight className="size-4" aria-hidden="true" />
@@ -90,12 +115,14 @@ function CtaCard({ compact = false }: { compact?: boolean }) {
 /* ---------- Share card ---------- */
 function ShareCard({ url, title }: { url: string; title: string }) {
   return (
-    <section aria-label="Share this article" className="rounded-2xl border border-default p-4">
-      <h2 className="mb-3 font-heading text-base font-bold">Share this article</h2>
+    <section aria-label="Share this article" className="rounded-2xl border border-default p-3">
+      <h2 className="mb-2 font-heading text-sm font-bold">Share this article</h2>
       <ShareButtons url={url} title={title} />
     </section>
   );
 }
+
+
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
@@ -108,10 +135,12 @@ export default async function PostPage({ params }: Props) {
   const { post, related } = result;
   const { headings, ids } = indexHeadings(post.content);
   const url = `${SITE_URL}/${post.slug}`;
-  const cover = post.coverImage;  
+  const cover = post.coverImage;
 
   const coverWidth = Math.min(cover?.width ?? 1200, 1400);
-  const coverHeight = Math.round((coverWidth * (cover?.height ?? 675)) / (cover?.width ?? 1200));
+  const coverHeight = Math.round(
+    (coverWidth * (cover?.height ?? 675)) / (cover?.width ?? 1200),
+  );
 
   const jsonLd = [
     {
@@ -119,12 +148,18 @@ export default async function PostPage({ params }: Props) {
       "@type": "Article",
       headline: post.title,
       description: post.seo.metaDescription || post.excerpt,
-      image: cover ? [cloudUrl(cover.url, "c_limit,w_1400,f_auto,q_auto")] : undefined,
+      image: cover
+        ? [cloudUrl(cover.url, "c_limit,w_1400,f_auto,q_auto")]
+        : undefined,
       datePublished: post.publishedAt,
       dateModified: post.updatedAt,
-            author:
+      author:
         post.authors.length > 0
-          ? post.authors.map((author) => ({ "@type": "Person", name: author.name, jobTitle: author.role }))
+          ? post.authors.map((author) => ({
+              "@type": "Person",
+              name: author.name,
+              jobTitle: author.role,
+            }))
           : undefined,
       publisher: { "@type": "Organization", name: SITE_NAME },
       mainEntityOfPage: url,
@@ -135,9 +170,21 @@ export default async function PostPage({ params }: Props) {
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Blog", item: SITE_URL },
         ...(post.category
-          ? [{ "@type": "ListItem", position: 2, name: post.category.name, item: `${SITE_URL}/?category=${post.category.slug}` }]
+          ? [
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: post.category.name,
+                item: `${SITE_URL}/?category=${post.category.slug}`,
+              },
+            ]
           : []),
-        { "@type": "ListItem", position: post.category ? 3 : 2, name: post.title, item: url },
+        {
+          "@type": "ListItem",
+          position: post.category ? 3 : 2,
+          name: post.title,
+          item: url,
+        },
       ],
     },
   ];
@@ -147,18 +194,26 @@ export default async function PostPage({ params }: Props) {
       <script
         type="application/ld+json"
         // "<" is escaped so the text can never close the script tag
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
       <div className="mx-auto max-w-6xl px-4 py-8">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-2 text-sm text-muted"
+        >
           <Link href="/" className="hover:text-primary">
             Blog
           </Link>
           {post.category && (
             <>
               <span aria-hidden="true">/</span>
-              <Link href={`/?category=${post.category.slug}`} className="hover:text-primary">
+              <Link
+                href={`/?category=${post.category.slug}`}
+                className="hover:text-primary"
+              >
                 {post.category.name}
               </Link>
             </>
@@ -166,24 +221,43 @@ export default async function PostPage({ params }: Props) {
         </nav>
 
         {/* Left: sirf blog. Right (sirf desktop): author, contents, CTA, share */}
-        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <article className="min-w-0">
-            <header>
-              <h1 className="font-heading text-3xl leading-tight font-bold break-words md:text-5xl">{post.title}</h1>
-              {post.excerpt && <p className="mt-4 text-lg text-muted">{post.excerpt}</p>}
-              <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-                              {post.authors.length > 0 && (
-                  <span className="font-medium text-foreground">{post.authors.map((author) => author.name).join(", ")}</span>
-                )}
-             
-                <span>{post.readingTimeMinutes} min read</span>
-                
-                <ViewCount slug={post.slug} initial={post.views} />
-              </p>
-                            <div className="mt-4 flex flex-wrap items-center gap-2">
-                <BookmarkButton slug={post.slug} title={post.title} variant="full" />
-                <ListenButton targetId="post-content" title={post.title} />
-              </div>
+            <header className="space-y-5">
+              {post.category && (
+                <Link
+                  href={`/?category=${post.category.slug}`}
+                  className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary uppercase hover:bg-primary hover:text-primary-foreground"
+                >
+                  {post.category.name}
+                </Link>
+              )}
+
+              <h1 className="font-heading text-3xl leading-tight font-bold tracking-tight text-balance break-words md:text-5xl md:leading-[1.15]">
+                {post.title}
+              </h1>
+
+              {post.excerpt && (
+                <p className="text-lg leading-relaxed text-muted md:text-xl">
+                  {post.excerpt}
+                </p>
+              )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-default py-3">
+  <div className="flex items-center gap-3 text-sm text-muted">
+    <span className="inline-flex items-center gap-1.5">
+      <Clock className="size-4" aria-hidden="true" />
+      {post.readingTimeMinutes} min read
+    </span>
+    <span aria-hidden="true" className="h-4 border-l border-default" />
+    <ViewCount slug={post.slug} initial={post.views} />
+  </div>
+
+  <div className="flex items-center gap-2">
+    <BookmarkButton slug={post.slug} title={post.title} variant="full" />
+    <ListenButton targetId="post-content" title={post.title} />
+  </div>
+</div>
             </header>
 
             {cover && (
@@ -198,15 +272,29 @@ export default async function PostPage({ params }: Props) {
                 className="mt-8 h-auto w-full rounded-2xl"
               />
             )}
-                        {post.summary && (
-              <section aria-labelledby="summary-heading" className="mt-8 rounded-2xl border border-default bg-surface p-5">
-                <h2 id="summary-heading" className="font-heading text-base font-bold">
-                  Quick summary
-                </h2>
-                <p className="mt-2 text-muted">{post.summary}</p>
-              </section>
-            )}
-
+           {post.summary && (
+  <div key={post.slug}>
+    <input id="close-summary" type="checkbox" aria-label="Close quick summary" className="peer sr-only" />
+    <section
+      aria-labelledby="summary-heading"
+      className="mt-8 rounded-2xl border border-default bg-surface p-5 peer-checked:hidden peer-focus-visible:ring-2 peer-focus-visible:ring-primary"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="summary-heading" className="font-heading text-base font-bold">
+          Quick summary
+        </h2>
+        <label
+          htmlFor="close-summary"
+          title="Close"
+          className="grid size-8 cursor-pointer place-items-center rounded-full text-muted hover:bg-primary/10 hover:text-primary"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </label>
+      </div>
+      <p className="mt-2 text-muted">{post.summary}</p>
+    </section>
+  </div>
+)}
             <div className="mt-8">
               <PostContent doc={post.content} ids={ids} />
             </div>
@@ -237,17 +325,26 @@ export default async function PostPage({ params }: Props) {
           {/* Sirf desktop: sticky sidebar. Scrollbar chhupa hai, zyada lamba ho to andar scroll hota hai */}
           <aside
             aria-label="Article details"
-            className="hidden space-y-6 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="hidden space-y-3 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-                     <section aria-label="Authors" className="rounded-2xl border border-default p-4">
+            <section
+              aria-label="Authors"
+              className="rounded-2xl border border-default p-4"
+            >
               {post.authors.length === 0 ? (
                 <p className="font-heading font-bold">{SITE_NAME}</p>
               ) : (
-                <div className={`flex gap-3 ${post.authors.length > 2 ? "flex-col items-start" : "items-center"}`}>
+                <div
+                  className={`flex gap-3 ${post.authors.length > 2 ? "flex-col items-start" : "items-center"}`}
+                >
                   {/* Photos side by side, each one overlapping the one before it */}
                   <div className="flex shrink-0 -space-x-3">
                     {post.authors.map((author) => (
-                      <span key={author.slug} title={author.name} className="inline-flex rounded-full ring-2 ring-canvas">
+                      <span
+                        key={author.slug}
+                        title={author.name}
+                        className="inline-flex rounded-full ring-2 ring-canvas"
+                      >
                         <Avatar author={author} size={44} />
                       </span>
                     ))}
@@ -256,8 +353,14 @@ export default async function PostPage({ params }: Props) {
                   <div className="min-w-0 space-y-1">
                     {post.authors.map((author) => (
                       <div key={author.slug} className="min-w-0">
-                        <p className="truncate text-sm leading-tight font-semibold">{author.name}</p>
-                        {author.role && <p className="truncate text-xs text-muted">{author.role}</p>}
+                        <p className="truncate text-sm leading-tight font-semibold">
+                          {author.name}
+                        </p>
+                        {author.role && (
+                          <p className="truncate text-xs text-muted">
+                            {author.role}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -279,9 +382,15 @@ export default async function PostPage({ params }: Props) {
 
       {/* Sabse neeche, poori width: related blogs ka slider */}
       {related.length > 0 && (
-        <section aria-labelledby="related-heading" className="border-t border-default bg-surface py-12">
+        <section
+          aria-labelledby="related-heading"
+          className="border-t border-default bg-surface py-12"
+        >
           <div className="mx-auto max-w-6xl px-4">
-            <h2 id="related-heading" className="mb-6 font-heading text-2xl font-bold">
+            <h2
+              id="related-heading"
+              className="mb-6 font-heading text-2xl font-bold"
+            >
               Related articles
             </h2>
             <BlogSlider posts={related} variant="related" />
@@ -292,7 +401,7 @@ export default async function PostPage({ params }: Props) {
       {/* Mobile: draggable author, progress ring, percent aur contents ka arrow */}
       <FloatingAuthor author={post.authors[0]} headings={headings} />
       <SelectionToolbar targetId="post-content" title={post.title} url={url} />
-    <ReadingProgress targetId="post-content" />
+      <ReadingProgress targetId="post-content" />
     </>
   );
 }

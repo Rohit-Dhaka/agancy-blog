@@ -1,18 +1,19 @@
 "use client";
 
-import { ChevronUp, List, X } from "lucide-react";
+import { ChevronUp, List, Type, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/blog-card";
 import { useActiveHeading } from "@/components/table-of-contents";
+import { ReadingSettings } from "@/components/reading-settings";
 import type { Author } from "@/lib/api";
 import type { Heading } from "@/lib/content";
 
-const PILL_W = 132;
-const PILL_H = 60;
+const PILL_W = 56;
+const PILL_H = 88;
 const EDGE = 8;
-const RADIUS = 28;
+const RADIUS = 22;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const STORAGE_KEY = "floating-pill-position";
+const STORAGE_KEY = "floating-pill-position-v2";
 
 type Point = { x: number; y: number };
 
@@ -146,7 +147,7 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
 
   if (!pos) return null;
 
-  const percent = Math.round(progress * 100);
+  
 
   return (
     <div className="lg:hidden">
@@ -182,51 +183,76 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
             </button>
           </div>
 
-          <ol className="space-y-1 overflow-y-auto px-3 pb-8">
-            {headings.map((heading) => {
-              const isActive = heading.id === activeId;
-              return (
-                <li key={heading.id} className={heading.depth === 1 ? "ml-5" : ""}>
-                  <button
-                    type="button"
-                    onClick={() => jumpTo(heading.id)}
-                    aria-current={isActive ? "location" : undefined}
-                    className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${
-                      isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted hover:bg-surface"
-                    }`}
-                  >
-                    <span
-                      className={`mt-px shrink-0 rounded-md px-1.5 text-xs leading-5 tabular-nums ${
-                        isActive ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+                  <div className="overflow-y-auto pb-8">
+            <details className="mx-3 mb-2 rounded-xl border border-default px-4">
+              <summary className="flex cursor-pointer list-none items-center gap-2 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                <Type className="size-4 text-primary" aria-hidden="true" />
+                Reading settings
+              </summary>
+              <div className="pt-1 pb-4">
+                <ReadingSettings inline />
+              </div>
+            </details>
+
+            <ol className="space-y-1 px-3">
+              {headings.map((heading) => {
+                const isActive = heading.id === activeId;
+                return (
+                  <li key={heading.id} className={heading.depth === 1 ? "ml-5" : ""}>
+                    <button
+                      type="button"
+                      onClick={() => jumpTo(heading.id)}
+                      aria-current={isActive ? "location" : undefined}
+                      className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${
+                        isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted hover:bg-surface"
                       }`}
                     >
-                      {heading.number}
-                    </span>
-                    <span className="leading-snug">{heading.text}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+                      <span
+                        className={`mt-px shrink-0 rounded-md px-1.5 text-xs leading-5 tabular-nums ${
+                          isActive ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+                        }`}
+                      >
+                        {heading.number}
+                      </span>
+                      <span className="leading-snug">{heading.text}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
       </div>
 
-      {/* The pill: photo with a progress ring around it, percent and the arrow */}
+       {/* The pill: arrow on top, small photo with a progress ring below */}
       <div
         aria-label="Reading progress"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        style={{ left: pos.x, top: pos.y, width: PILL_W, height: PILL_H, touchAction: "none" }}
-        className="fixed z-50 flex cursor-grab items-center gap-1 rounded-full bg-foreground pr-1 text-canvas shadow-xl select-none active:cursor-grabbing"
+        style={{ left: pos.x, top: pos.y, width: PILL_W, touchAction: "none" }}
+        className="fixed z-50 flex cursor-grab flex-col items-center  rounded-full bg-foreground p-1 text-canvas shadow-xl select-none active:cursor-grabbing"
       >
-        <div className="relative grid size-[60px] shrink-0 place-items-center">
-          <svg viewBox="0 0 60 60" className="absolute inset-0 -rotate-90" aria-hidden="true">
-            <circle cx="30" cy="30" r={RADIUS} fill="none" strokeWidth="3" className="stroke-canvas/20" />
+        {headings.length > 0 && (
+          <button
+            type="button"
+            aria-label="Show table of contents"
+            aria-haspopup="dialog"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => setOpen(true)}
+            className="grid size- place-items-center rounded-full text-primary-foreground"
+          >
+            <ChevronUp className="size-10" aria-hidden="true" />
+          </button>
+        )}
+
+        <div className="relative grid size-12 shrink-0 place-items-center">
+          <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden="true">
+            <circle cx="24" cy="24" r={RADIUS} fill="none" strokeWidth="3" className="stroke-canvas/20" />
             <circle
-              cx="30"
-              cy="30"
+              cx="24"
+              cy="24"
               r={RADIUS}
               fill="none"
               strokeWidth="3"
@@ -238,29 +264,14 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
           </svg>
           <div className="pointer-events-none">
             {author ? (
-              <Avatar author={author} size={46} />
+              <Avatar author={author} size={36} />
             ) : (
-              <span className="grid size-[46px] place-items-center rounded-full bg-canvas/15">
-                <List className="size-5" aria-hidden="true" />
+              <span className="grid size-9 place-items-center rounded-full bg-canvas/15">
+                <List className="size-4" aria-hidden="true" />
               </span>
             )}
           </div>
         </div>
-
-        <span className="min-w-9 text-sm font-semibold tabular-nums">{percent}%</span>
-
-        {headings.length > 0 && (
-          <button
-            type="button"
-            aria-label="Show table of contents"
-            aria-haspopup="dialog"
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={() => setOpen(true)}
-            className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground"
-          >
-            <ChevronUp className="size-5" aria-hidden="true" />
-          </button>
-        )}
       </div>
     </div>
   );

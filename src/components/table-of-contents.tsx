@@ -85,17 +85,7 @@ export function TableOfContents({ headings, className = "" }: TableOfContentsPro
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 text-left"
       >
-        <span className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-xl bg-primary/10 text-primary">
-            <List className="size-[18px]" aria-hidden="true" />
-          </span>
-          <span>
-            <span className="block font-heading text-sm leading-tight font-bold">Table of contents</span>
-            <span className="block text-xs text-muted tabular-nums">
-              {activeIndex < 0 ? 0 : activeIndex + 1} / {headings.length} sections
-            </span>
-          </span>
-        </span>
+        <span className="font-heading text-sm leading-tight font-bold">Table of contents</span>
         <ChevronDown className={`size-5 shrink-0 text-muted transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
 
@@ -107,10 +97,9 @@ export function TableOfContents({ headings, className = "" }: TableOfContentsPro
       {/* List */}
       <div className={`grid transition-all duration-300 ${open ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
         <div className="overflow-hidden">
-          <ol ref={listRef} className="relative max-h-64 space-y-0.5 overflow-y-auto text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {headings.map((heading, index) => {
+          <ol ref={listRef} className="relative m-0! max-h-64 list-none! space-y-0.5 p-0! overflow-y-auto text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {headings.map((heading) => {
               const isActive = active === heading.id;
-              const isPassed = activeIndex >= 0 && index < activeIndex;
 
               return (
                 <li key={heading.id} data-id={heading.id} className={heading.depth === 1 ? "ml-5" : ""}>
@@ -118,21 +107,12 @@ export function TableOfContents({ headings, className = "" }: TableOfContentsPro
                     href={`#${heading.id}`}
                     onClick={(event) => goTo(event, heading.id)}
                     aria-current={isActive ? "location" : undefined}
-                    className={`group flex items-start gap-2.5 rounded-xl border-l-2 px-2.5 py-1.5 transition-all duration-200 ${
-                      isActive
-                        ? "border-primary bg-primary/10 font-semibold text-primary"
-                        : "border-transparent hover:border-primary/40 hover:bg-primary/5 hover:text-foreground " +
-                          (isPassed ? "text-foreground/70" : "text-muted")
+                    className={`block px-1 py-1.5 leading-snug no-underline! transition-colors duration-200 ${
+                      isActive ? "text-primary!" : "text-muted! hover:text-foreground!"
                     } ${heading.depth === 1 ? "text-[0.8125rem]" : ""}`}
                   >
-                    <span
-                      className={`mt-px shrink-0 rounded-md px-1.5 text-xs leading-5 tabular-nums ${
-                        isActive ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
-                      }`}
-                    >
-                      {heading.number}
-                    </span>
-                    <span className="leading-snug">{heading.text}</span>
+                    {/* "1. 1. Title" jaisa double number ho to ek hi dikhao */}
+                    {heading.text.replace(/^(\d+[.)]\s*)\1+/, "$1")}
                   </a>
                 </li>
               );

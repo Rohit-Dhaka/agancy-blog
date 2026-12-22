@@ -13,7 +13,14 @@ interface Settings {
   width: Width;
 }
 
+interface ReadingSettingsProps {
+  // Shows the controls directly (for a bottom sheet) instead of a button with a popover
+  inline?: boolean;
+}
+
 const STORAGE_KEY = "reading-settings";
+// Lets two copies of this component on one page stay in step
+const SYNC_EVENT = "reading-settings-change";
 const MIN_SIZE = 1;
 const MAX_SIZE = 5;
 const DEFAULTS: Settings = { theme: "light", size: 3, width: "comfortable" };
@@ -56,14 +63,21 @@ const choice = (selected: boolean) =>
     selected ? "border-primary bg-primary text-primary-foreground" : "border-default hover:border-primary hover:text-primary"
   }`;
 
-export function ReadingSettings() {
+export function ReadingSettings({ inline = false }: ReadingSettingsProps) {
   const [settings, setSettings] = useState<Settings>(() => (typeof window === "undefined" ? DEFAULTS : readSaved()));
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
-  // Closes on a click outside or on Escape
+  // Another copy of this component changed a setting: show the same values here
   useEffect(() => {
-    if (!open) return;
+    const onSync = (event: Event) => setSettings((event as CustomEvent<Settings>).detail);
+    window.addEventListener(SYNC_EVENT, onSync);
+    return () => window.removeEventListener(SYNC_EVENT, onSync);
+  }, []);
+
+  // Popover only: closes on a click outside or on Escape
+  useEffect(() => {
+    if (inline || !open) return;
 
     const onClick = (event: MouseEvent) => {
       if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
@@ -76,7 +90,7 @@ export function ReadingSettings() {
       document.removeEventListener("mousedown", onClick);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, inline]);
 
   function change(patch: Partial<Settings>) {
     const next = { ...settings, ...patch };
@@ -87,6 +101,83 @@ export function ReadingSettings() {
     } catch {
       // Storage is blocked: the choice works until the page is closed
     }
+    window.dispatchEvent(new CustomEvent<Settings>(SYNC_EVENT, { detail: next }));
+  }
+
+  const controls = (
+    <>
+      <div>
+        <p className="mb-2 text-sm font-semibold">Theme</p>
+        <div className="flex gap-2">
+          <button type="button" aria-pressed={settings.theme === "light"} onClick={() => change({ theme: "light" })} className={choice(settings.theme === "light")}>
+            <Sun className="size-4" aria-hidden="true" />
+            Light
+          </button>
+          <button type="button" aria-pressed={settings.theme === "dark"} onClick={() => change({ theme: "dark" })} className={choice(settings.theme === "dark")}>
+            <Moon className="size-4" aria-hidden="true" />
+            Dark
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-2 text-sm font-semibold">Text size</p>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Smaller text"
+            disabled={settings.size <= MIN_SIZE}
+            onClick={() => change({ size: settings.size - 1 })}
+            className="grid size-10 place-items-center rounded-xl border border-default hover:border-primary hover:text-primary disabled:opacity-30"
+          >
+            <Minus className="size-4" aria-hidden="true" />
+          </button>
+          <div className="flex flex-1 justify-center gap-1.5" role="img" aria-label={`Size ${settings.size} of ${MAX_SIZE}`}>
+            {Array.from({ length: MAX_SIZE }, (_, index) => (
+              <span key={index} className={`h-1.5 w-6 rounded-full ${index < settings.size ? "bg-primary" : "bg-default"}`} />
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-label="Larger text"
+            disabled={settings.size >= MAX_SIZE}
+            onClick={() => change({ size: settings.size + 1 })}
+            className="grid size-10 place-items-center rounded-xl border border-default hover:border-primary hover:text-primary disabled:opacity-30"
+          >
+            <Plus className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-2 text-sm font-semibold">Reading width</p>
+        <div className="flex gap-2">
+          {WIDTHS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={settings.width === item.id}
+              onClick={() => change({ width: item.id })}
+              className={`${choice(settings.width === item.id)} px-1 text-xs`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <button type="button" onClick={() => change(DEFAULTS)} className="w-full text-center text-sm text-muted hover:text-primary">
+        Reset to default
+      </button>
+    </>
+  );
+
+  if (inline) {
+    return (
+      <div role="group" aria-label="Reading settings" className="space-y-5">
+        {controls}
+      </div>
+    );
   }
 
   return (
@@ -107,71 +198,9 @@ export function ReadingSettings() {
           id="reading-settings-panel"
           role="group"
           aria-label="Reading settings"
-          className="absolute right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] space-y-5 rounded-2xl border border-default bg-canvas p-4 shadow-xl"
+          className="fixed inset-x-4 z-40 mt-2 space-y-5 rounded-2xl border border-default bg-canvas p-4 shadow-xl sm:absolute sm:inset-x-auto sm:left-0 sm:w-72"
         >
-          <div>
-            <p className="mb-2 text-sm font-semibold">Theme</p>
-            <div className="flex gap-2">
-              <button type="button" aria-pressed={settings.theme === "light"} onClick={() => change({ theme: "light" })} className={choice(settings.theme === "light")}>
-                <Sun className="size-4" aria-hidden="true" />
-                Light
-              </button>
-              <button type="button" aria-pressed={settings.theme === "dark"} onClick={() => change({ theme: "dark" })} className={choice(settings.theme === "dark")}>
-                <Moon className="size-4" aria-hidden="true" />
-                Dark
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <p className="mb-2 text-sm font-semibold">Text size</p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Smaller text"
-                disabled={settings.size <= MIN_SIZE}
-                onClick={() => change({ size: settings.size - 1 })}
-                className="grid size-10 place-items-center rounded-xl border border-default hover:border-primary hover:text-primary disabled:opacity-30"
-              >
-                <Minus className="size-4" aria-hidden="true" />
-              </button>
-              <div className="flex flex-1 justify-center gap-1.5" role="img" aria-label={`Size ${settings.size} of ${MAX_SIZE}`}>
-                {Array.from({ length: MAX_SIZE }, (_, index) => (
-                  <span key={index} className={`h-1.5 w-6 rounded-full ${index < settings.size ? "bg-primary" : "bg-default"}`} />
-                ))}
-              </div>
-              <button
-                type="button"
-                aria-label="Larger text"
-                disabled={settings.size >= MAX_SIZE}
-                onClick={() => change({ size: settings.size + 1 })}
-                className="grid size-10 place-items-center rounded-xl border border-default hover:border-primary hover:text-primary disabled:opacity-30"
-              >
-                <Plus className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <p className="mb-2 text-sm font-semibold">Reading width</p>
-            <div className="flex gap-2">
-              {WIDTHS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={settings.width === item.id}
-                  onClick={() => change({ width: item.id })}
-                  className={`${choice(settings.width === item.id)} px-1 text-xs`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <button type="button" onClick={() => change(DEFAULTS)} className="w-full text-center text-sm text-muted hover:text-primary">
-            Reset to default
-          </button>
+          {controls}
         </div>
       )}
     </div>
