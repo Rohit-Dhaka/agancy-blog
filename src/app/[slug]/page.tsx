@@ -3,23 +3,24 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Avatar } from "@/components/blog-card";
-import { BlogSlider } from "@/components/blog-slider";
-import { FloatingAuthor } from "@/components/floating-author";
-import { PostContent } from "@/components/post-content";
-import { ReadingProgress } from "@/components/reading-progress";
-import { ShareButtons } from "@/components/share-buttons";
-import { TableOfContents } from "@/components/table-of-contents";
-import { ViewCount } from "@/components/view-count";
+import { Avatar } from "@/features/blog/components/blog-card";
+import { BlogSlider } from "@/features/blog/components/blog-slider";
+import { FloatingAuthor } from "@/features/blog/components/floating-author";
+import { PostContent } from "@/features/reader/components/post-content";
+import { ReadingProgress } from "@/features/reader/components/reading-progress";
+import { ShareButtons } from "@/features/blog/components/share-buttons";
+import { TableOfContents } from "@/features/reader/components/table-of-contents";
+import { ViewCount } from "@/features/blog/components/view-count";
 import { getPost, getSlugs } from "@/lib/api";
 import { SITE_NAME, SITE_URL, WEBSITE_URL } from "@/lib/config";
 import { indexHeadings } from "@/lib/content";
 import { cloudUrl, formatDate } from "@/lib/format";
-import { BookmarkButton } from "@/components/bookmark-button";
-import { SelectionToolbar } from "@/components/selection-toolbar";
-import { ListenButton } from "@/components/listen-button";
-import { ReadingSettings } from "@/components/reading-settings";
-import { SavedLink } from "@/components/saved-link";
+import { BookmarkButton } from "@/features/bookmarks/components/bookmark-button";
+import { SelectionToolbar } from "@/features/reader/components/selection-toolbar";
+import { ListenButton } from "@/features/reader/components/listen-button";
+import { ReadingSettings } from "@/features/reader/components/reading-settings";
+import { SavedLink } from "@/features/bookmarks/components/saved-link";
+import Container from "@/components/ui/Container";
 
 export const revalidate = 3600;
 
@@ -115,14 +116,17 @@ function CtaCard({ compact = false }: { compact?: boolean }) {
 /* ---------- Share card ---------- */
 function ShareCard({ url, title }: { url: string; title: string }) {
   return (
-    <section aria-label="Share this article" className="rounded-2xl border border-default p-3">
-      <h2 className="mb-2 font-heading text-sm font-bold">Share this article</h2>
+    <section
+      aria-label="Share this article"
+      className="rounded-2xl border border-default p-3"
+    >
+      <h2 className="mb-2 font-heading text-sm font-bold">
+        Share this article
+      </h2>
       <ShareButtons url={url} title={title} />
     </section>
   );
 }
-
-
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
@@ -199,7 +203,7 @@ export default async function PostPage({ params }: Props) {
         }}
       />
 
-      <div className="mx-auto max-w-6xl px-4 py-8">
+      <Container className="py-6 sm:py-8">
         <nav
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-2 text-sm text-muted"
@@ -243,21 +247,28 @@ export default async function PostPage({ params }: Props) {
                 </p>
               )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-default py-3">
-  <div className="flex items-center gap-3 text-sm text-muted">
-    <span className="inline-flex items-center gap-1.5">
-      <Clock className="size-4" aria-hidden="true" />
-      {post.readingTimeMinutes} min read
-    </span>
-    <span aria-hidden="true" className="h-4 border-l border-default" />
-    <ViewCount slug={post.slug} initial={post.views} />
-  </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-y border-default py-3">
+                <div className="flex items-center gap-3 text-sm text-muted">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="size-4" aria-hidden="true" />
+                    {post.readingTimeMinutes} min read
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="h-4 border-l border-default"
+                  />
+                  <ViewCount slug={post.slug} initial={post.views} />
+                </div>
 
-  <div className="flex items-center gap-2">
-    <BookmarkButton slug={post.slug} title={post.title} variant="full" />
-    <ListenButton targetId="post-content" title={post.title} />
-  </div>
-</div>
+                <div className="flex items-center gap-2">
+                  <BookmarkButton
+                    slug={post.slug}
+                    title={post.title}
+                    variant="full"
+                  />
+                  <ListenButton targetId="post-content" title={post.title} />
+                </div>
+              </div>
             </header>
 
             {cover && (
@@ -272,29 +283,37 @@ export default async function PostPage({ params }: Props) {
                 className="mt-8 h-auto w-full rounded-2xl"
               />
             )}
-           {post.summary && (
-  <div key={post.slug}>
-    <input id="close-summary" type="checkbox" aria-label="Close quick summary" className="peer sr-only" />
-    <section
-      aria-labelledby="summary-heading"
-      className="mt-8 rounded-2xl border border-default bg-surface p-5 peer-checked:hidden peer-focus-visible:ring-2 peer-focus-visible:ring-primary"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="summary-heading" className="font-heading text-base font-bold">
-          Quick summary
-        </h2>
-        <label
-          htmlFor="close-summary"
-          title="Close"
-          className="grid size-8 cursor-pointer place-items-center rounded-full text-muted hover:bg-primary/10 hover:text-primary"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </label>
-      </div>
-      <p className="mt-2 text-muted">{post.summary}</p>
-    </section>
-  </div>
-)}
+            {post.summary && (
+              <div key={post.slug}>
+                <input
+                  id="close-summary"
+                  type="checkbox"
+                  aria-label="Close quick summary"
+                  className="peer sr-only"
+                />
+                <section
+                  aria-labelledby="summary-heading"
+                  className="mt-8 rounded-2xl border border-default bg-surface p-5 peer-checked:hidden peer-focus-visible:ring-2 peer-focus-visible:ring-primary"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <h2
+                      id="summary-heading"
+                      className="font-heading text-base font-bold"
+                    >
+                      Quick summary
+                    </h2>
+                    <label
+                      htmlFor="close-summary"
+                      title="Close"
+                      className="grid size-8 cursor-pointer place-items-center rounded-full text-muted hover:bg-primary/10 hover:text-primary"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </label>
+                  </div>
+                  <p className="mt-2 text-muted">{post.summary}</p>
+                </section>
+              </div>
+            )}
             <div className="mt-8">
               <PostContent doc={post.content} ids={ids} />
             </div>
@@ -378,7 +397,7 @@ export default async function PostPage({ params }: Props) {
             <ShareCard url={url} title={post.title} />
           </aside>
         </div>
-      </div>
+      </Container>
 
       {/* Sabse neeche, poori width: related blogs ka slider */}
       {related.length > 0 && (
@@ -386,7 +405,7 @@ export default async function PostPage({ params }: Props) {
           aria-labelledby="related-heading"
           className="border-t border-default bg-surface py-12"
         >
-          <div className="mx-auto max-w-6xl px-4">
+          <Container className="px-4">
             <h2
               id="related-heading"
               className="mb-6 font-heading text-2xl font-bold"
@@ -394,7 +413,7 @@ export default async function PostPage({ params }: Props) {
               Related articles
             </h2>
             <BlogSlider posts={related} variant="related" />
-          </div>
+          </Container>
         </section>
       )}
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SavedList } from "@/components/saved-list";
+import { SavedList } from "@/features/bookmarks/components/saved-list";
 import { getAllPosts } from "@/lib/api";
 
 export const revalidate = 3600;

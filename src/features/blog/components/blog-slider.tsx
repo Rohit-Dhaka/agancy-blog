@@ -8,7 +8,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import type { PostCard } from "@/lib/api";
 import { cloudUrl, formatDate } from "@/lib/format";
-import { BlogCard } from "./blog-card";
+import { BlogCard } from "@/features/blog/components/blog-card";
 
 function HeroSlide({ post, first }: { post: PostCard; first: boolean }) {
   const cover = post.coverImage;

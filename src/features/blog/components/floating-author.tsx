@@ -2,9 +2,9 @@
 
 import { ChevronUp, List, Type, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Avatar } from "@/components/blog-card";
-import { useActiveHeading } from "@/components/table-of-contents";
-import { ReadingSettings } from "@/components/reading-settings";
+import { Avatar } from "@/features/blog/components/blog-card";
+import { useActiveHeading } from "@/features/reader/components/table-of-contents";
+import { ReadingSettings } from "@/features/reader/components/reading-settings";
 import type { Author } from "@/lib/api";
 import type { Heading } from "@/lib/content";
 

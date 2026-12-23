@@ -1,8 +1,10 @@
+
+
 import { ArrowUpRight, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Author, PostCard } from "@/lib/api";
-import { BookmarkButton } from "./bookmark-button";
+import { BookmarkButton } from "@/features/bookmarks/components/bookmark-button";
 import { cloudUrl, formatDate, initials } from "@/lib/format";
 
 function escapeRegex(value: string): string {
@@ -64,35 +66,36 @@ interface BlogCardProps {
 export function BlogCard({ post, highlight = [] }: BlogCardProps) {
   const cover = post.coverImage;
   const authorNames = post.authors.map((author) => author.name).join(", ");
+  const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
   return (
-    <article className="group flex h-full flex-col rounded-3xl border border-default bg-canvas p-2.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-      {/* Image (card ke andar inset, rounded) */}
-      <div className="relative overflow-hidden rounded-2xl">
-        <Link href={`/${post.slug}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] bg-surface">
+    <article className={`group flex h-full flex-col rounded-3xl border border-default bg-canvas p-2.5 shadow-sm transition-all duration-500 ${ease} hover:shadow-lg`}>
+      {/* Image */}
+      <div className="relative isolate overflow-hidden rounded-2xl">
+        <Link href={`/${post.slug}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] overflow-hidden bg-surface">
           {cover ? (
             <Image
               src={cloudUrl(cover.url, "c_fill,w_800,h_600,f_auto,q_auto")}
               alt=""
               fill
               unoptimized
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className={`object-cover transition-all duration-300 ${ease} `}
             />
           ) : (
             <div className="grid h-full place-items-center bg-primary/15 font-heading text-5xl font-bold text-primary">
               {post.title.charAt(0).toUpperCase()}
             </div>
           )}
-          {/* top shade taaki pills saaf dikhen */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
+          {/* Purple tint */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-primary/50 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+          {/* Light sweep */}
+          <div className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-(--neutral-0)/40 to-transparent transition-all duration-1000 group-hover:left-[130%]" />
         </Link>
 
-        {/* top-left: category pill */}
         {post.category && (
           <Link
             href={`/?category=${post.category.slug}`}
-            className="absolute left-3 top-3 z-10 max-w-[65%] truncate rounded-full bg-white px-3 py-1 text-xs font-semibold text-neutral-900 shadow-md transition hover:bg-white/90"
+            className="absolute top-3 left-3 z-10 max-w-[65%] truncate rounded-full bg-(--neutral-0) px-3 py-1 text-xs font-semibold text-(--neutral-900) shadow-md transition-colors duration-300 hover:bg-primary hover:text-primary-foreground"
           >
             {post.category.name}
           </Link>
@@ -101,40 +104,38 @@ export function BlogCard({ post, highlight = [] }: BlogCardProps) {
       </div>
 
       {/* Content */}
-      <div className="flex flex-1 flex-col px-3 pb-2 pt-4">
+      <div className="flex flex-1 flex-col px-3 pt-4 pb-2">
         <div className="flex items-start justify-between gap-3">
           <h3 className="line-clamp-2 font-heading text-xl leading-snug font-bold">
-            <Link href={`/${post.slug}`} className="hover:text-primary">
+            <Link href={`/${post.slug}`} className="transition-colors duration-300 group-hover:text-primary">
               <Highlight text={post.title} terms={highlight} />
             </Link>
           </h3>
-          {/* right: date, uske neeche reading time */}
           <div className="mt-0.5 flex shrink-0 flex-col items-end gap-1.5">
             {post.publishedAt && (
-              <span className="rounded-full border border-default px-3 py-1 text-xs text-muted">
+              <span className="rounded-full border border-default px-3 py-1 text-xs text-muted transition-colors duration-500 group-hover:border-primary/50">
                 {formatDate(post.publishedAt)}
               </span>
             )}
             <span className="flex items-center gap-1 text-xs text-muted">
-              <Clock className="size-3" aria-hidden="true" />
+              <Clock className="size-3 transition-transform duration-700 group-hover:rotate-[360deg]" aria-hidden="true" />
               {post.readingTimeMinutes} min read
             </span>
           </div>
         </div>
 
         {post.excerpt && (
-          <p className="mt-3 line-clamp-3 text-sm text-muted">
+          <p className="mt-3 line-clamp-3 text-sm text-muted transition-colors duration-500 group-hover:text-foreground">
             <Highlight text={post.excerpt} terms={highlight} />
           </p>
         )}
 
-        {/* Bottom: author + Read more button */}
+        {/* Author + button */}
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-                 <div className="flex min-w-0 items-center gap-2">
-            {post.authors.length > 0 ? (
+          <div className="flex min-w-0 items-center gap-2">
+            {post.authors.length > 0 && (
               <>
-                {/* Up to 3 photos, overlapping */}
-                <div className="flex shrink-0 -space-x-2">
+                <div className="flex shrink-0 -space-x-2 transition-all duration-500 group-hover:-space-x-1">
                   {post.authors.slice(0, 3).map((author) => (
                     <span key={author.slug} className="inline-flex rounded-full ring-2 ring-canvas">
                       <Avatar author={author} />
@@ -145,18 +146,16 @@ export function BlogCard({ post, highlight = [] }: BlogCardProps) {
                   {authorNames}
                 </p>
               </>
-            ) : (
-              <p className="text-sm font-semibold">{post.readingTimeMinutes} min read</p>
             )}
           </div>
 
           <Link
             href={`/${post.slug}`}
             aria-label={`Read ${post.title}`}
-            className="group/btn flex shrink-0 items-center gap-2 rounded-full bg-primary py-1.5 pl-4 pr-1.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+            className="ml-auto flex shrink-0 items-center gap-2 rounded-full bg-primary py-1.5 pr-1.5 pl-4 text-sm font-semibold text-primary-foreground transition-all duration-500 group-hover:shadow-lg group-hover:shadow-primary/40"
           >
             Read more
-            <span className="grid size-8 place-items-center rounded-full bg-canvas text-foreground transition-transform duration-300 group-hover/btn:rotate-45">
+            <span className={`grid size-8 place-items-center rounded-full bg-canvas text-foreground transition-transform duration-500 ${ease} group-hover:rotate-45`}>
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </span>
           </Link>

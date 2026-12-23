@@ -12,3 +12,6 @@ export const REVALIDATE_SECRET = process.env.REVALIDATE_SECRET ?? "";
 // Change these to the real agency name and text
 export const SITE_NAME = "Agency Blog";
 export const SITE_DESCRIPTION = "Guides, ideas and lessons on web development, design and building digital products.";
+
+// Used by the navbar copied from the main website
+export const config = { apiUrl: API_URL, blogUrl: "/", websiteUrl: WEBSITE_URL };

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { DM_Sans, Quicksand } from "next/font/google";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/config";
 import "./globals.css";
+import AnnouncementBar from "@/features/announcement/components/announcement-bar";
 
 const body = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
 const heading = Quicksand({ subsets: ["latin"], variable: "--font-quicksand", display: "swap" });
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: READING_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col bg-canvas font-body text-foreground antialiased">
+        <AnnouncementBar />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />

@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark } from "lucide-react";
-import { useBookmarks } from "@/lib/bookmarks";
+import { useBookmarks } from "@/features/bookmarks/lib/bookmarks";
 
 interface BookmarkButtonProps {
   slug: string;

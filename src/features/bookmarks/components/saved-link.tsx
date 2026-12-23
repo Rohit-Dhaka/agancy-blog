@@ -2,7 +2,7 @@
 
 import { Bookmark } from "lucide-react";
 import Link from "next/link";
-import { useBookmarks } from "@/lib/bookmarks";
+import { useBookmarks } from "@/features/bookmarks/lib/bookmarks";
 
 export function SavedLink() {
   const { slugs } = useBookmarks();

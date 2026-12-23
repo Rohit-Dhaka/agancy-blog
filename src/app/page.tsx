@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BlogHome } from "@/components/blog-home";
+import { BlogHome } from "@/features/blog/components/blog-home";
 import { getAllPosts, getCategories } from "@/lib/api";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/config";
 

@@ -4,8 +4,8 @@ import { Bookmark } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import type { PostCard } from "@/lib/api";
-import { useBookmarks, useHydrated } from "@/lib/bookmarks";
-import { BlogCard } from "./blog-card";
+import { useBookmarks, useHydrated } from "@/features/bookmarks/lib/bookmarks";
+import { BlogCard } from "@/features/blog/components/blog-card";
 
 export function SavedList({ posts }: { posts: PostCard[] }) {
   const hydrated = useHydrated();

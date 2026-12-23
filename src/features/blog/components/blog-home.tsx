@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import Container from "@/components/ui/Container";
 import {
   Suspense,
   useCallback,
@@ -13,8 +14,8 @@ import {
   type KeyboardEvent,
 } from "react";
 import type { PostCard } from "@/lib/api";
-import { BlogCard } from "./blog-card";
-import { BlogSlider } from "./blog-slider";
+import { BlogCard } from "@/features/blog/components/blog-card";
+import { BlogSlider } from "@/features/blog/components/blog-slider";
 
 export interface CategoryInfo {
   slug: string;
@@ -44,7 +45,11 @@ function runSearch(posts: PostCard[], query: string): PostCard[] {
   const scored = posts.flatMap((post) => {
     const title = normalize(post.title);
     const meta = normalize(
-      [post.category?.name, ...post.authors.map((author) => author.name), ...post.tags.map((tag) => tag.name)]
+      [
+        post.category?.name,
+        ...post.authors.map((author) => author.name),
+        ...post.tags.map((tag) => tag.name),
+      ]
         .filter(Boolean)
         .join(" "),
     );
@@ -66,7 +71,11 @@ function runSearch(posts: PostCard[], query: string): PostCard[] {
 }
 
 // Reads ?q= and ?category= from the address (links from articles). Only this small part waits for the browser.
-function UrlParams({ onChange }: { onChange: (query: string, category: string) => void }) {
+function UrlParams({
+  onChange,
+}: {
+  onChange: (query: string, category: string) => void;
+}) {
   const params = useSearchParams();
   const query = params.get("q") ?? "";
   const category = params.get("category") ?? "all";
@@ -78,9 +87,15 @@ function UrlParams({ onChange }: { onChange: (query: string, category: string) =
   return null;
 }
 
-function PostGrid({ posts, highlight }: { posts: PostCard[]; highlight?: string[] }) {
+function PostGrid({
+  posts,
+  highlight,
+}: {
+  posts: PostCard[];
+  highlight?: string[];
+}) {
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
       {posts.map((post) => (
         <li key={post.slug}>
           <BlogCard post={post} highlight={highlight} />
@@ -103,9 +118,12 @@ function PostSection({ id, title, posts, shown, onMore }: PostSectionProps) {
   const left = posts.length - visible.length;
 
   return (
-    <section aria-labelledby={`section-${id}`} className="mt-12">
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <h2 id={`section-${id}`} className="font-heading text-2xl font-bold md:text-3xl">
+    <section aria-labelledby={`section-${id}`} className="mt-8 sm:mt-12">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-2 sm:mb-6">
+        <h2
+          id={`section-${id}`}
+          className="font-heading text-xl font-bold sm:text-2xl md:text-3xl"
+        >
           {title}
         </h2>
         <span className="text-sm text-muted">
@@ -120,7 +138,7 @@ function PostSection({ id, title, posts, shown, onMore }: PostSectionProps) {
           <button
             type="button"
             onClick={onMore}
-            className="rounded-full border border-primary px-6 py-2.5 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
+            className="w-full rounded-full border border-primary px-6 py-2.5 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground sm:w-auto"
           >
             Show more ({left} left)
           </button>
@@ -139,14 +157,20 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
   // The results follow the typing without blocking it
   const deferredQuery = useDeferredValue(query);
   const searching = deferredQuery.trim() !== "";
-  const results = useMemo(() => runSearch(posts, deferredQuery), [posts, deferredQuery]);
+  const results = useMemo(
+    () => runSearch(posts, deferredQuery),
+    [posts, deferredQuery],
+  );
   const highlight = searching ? deferredQuery.trim().split(/\s+/) : [];
 
   const byCategory = useMemo(() => {
     const map = new Map<string, PostCard[]>();
     for (const post of posts) {
       if (!post.category) continue;
-      map.set(post.category.slug, [...(map.get(post.category.slug) ?? []), post]);
+      map.set(post.category.slug, [
+        ...(map.get(post.category.slug) ?? []),
+        post,
+      ]);
     }
     return map;
   }, [posts]);
@@ -181,15 +205,23 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
 
   function scrollTabs(direction: -1 | 1) {
     const element = tabsRef.current;
-    element?.scrollBy({ left: direction * element.clientWidth * 0.7, behavior: "smooth" });
+    element?.scrollBy({
+      left: direction * element.clientWidth * 0.7,
+      behavior: "smooth",
+    });
   }
 
   // The selected tab comes to the middle of the tab bar (only the bar scrolls, not the page)
   useEffect(() => {
     const bar = tabsRef.current;
-    const tab = document.getElementById(`tab-${current ? current.slug : "all"}`);
+    const tab = document.getElementById(
+      `tab-${current ? current.slug : "all"}`,
+    );
     if (!bar || !tab) return;
-    bar.scrollTo({ left: tab.offsetLeft - bar.clientWidth / 2 + tab.clientWidth / 2, behavior: "smooth" });
+    bar.scrollTo({
+      left: tab.offsetLeft - bar.clientWidth / 2 + tab.clientWidth / 2,
+      behavior: "smooth",
+    });
   }, [current]);
 
   const applyUrl = useCallback(
@@ -200,7 +232,13 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
 
       // A link from an article opens the right category and scrolls to the tabs
       if (valid) {
-        window.setTimeout(() => document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" }), 150);
+        window.setTimeout(
+          () =>
+            document
+              .getElementById("browse")
+              ?.scrollIntoView({ behavior: "smooth" }),
+          150,
+        );
       }
     },
     [categories],
@@ -209,9 +247,15 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
   // "/" jumps to the search box
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey)
+        return;
       const target = event.target;
-      if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      )
+        return;
 
       event.preventDefault();
       searchInput.current?.focus();
@@ -221,7 +265,10 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
   }, []);
 
   function showMore(id: string) {
-    setShown((previous) => ({ ...previous, [id]: (previous[id] ?? STEP) + STEP }));
+    setShown((previous) => ({
+      ...previous,
+      [id]: (previous[id] ?? STEP) + STEP,
+    }));
   }
 
   function onTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -230,7 +277,8 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
     let next = index;
 
     if (event.key === "ArrowRight") next = (index + 1) % ids.length;
-    else if (event.key === "ArrowLeft") next = (index - 1 + ids.length) % ids.length;
+    else if (event.key === "ArrowLeft")
+      next = (index - 1 + ids.length) % ids.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = ids.length - 1;
     else return;
@@ -241,7 +289,7 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <Container className="py-6 sm:py-8">
       <Suspense fallback={null}>
         <UrlParams onChange={applyUrl} />
       </Suspense>
@@ -251,7 +299,10 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
         <label htmlFor="blog-search" className="sr-only">
           Search articles
         </label>
-        <Search className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
+        <Search
+          className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted"
+          aria-hidden="true"
+        />
         <input
           ref={searchInput}
           id="blog-search"
@@ -261,10 +312,10 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
           autoComplete="off"
           value={query}
           maxLength={60}
-          placeholder="Search articles by title, topic, tag or author..."
+          placeholder="Search articles by title, topic, tag ..."
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => event.key === "Escape" && setQuery("")}
-          className="h-12 w-full rounded-xl border border-default bg-canvas pr-24 pl-14 outline-none "
+          className="h-12 w-full rounded-xl border border-default bg-canvas pr-14 pl-12 outline-none focus:border-primary sm:pr-24 sm:pl-14"
         />
         <div className="absolute top-1/2 right-4 flex -translate-y-1/2 items-center gap-2">
           {query ? (
@@ -280,7 +331,10 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
               <X className="size-5" aria-hidden="true" />
             </button>
           ) : (
-            <kbd aria-hidden="true" className="hidden rounded-md border border-default px-2 py-0.5 text-xs text-muted sm:block">
+            <kbd
+              aria-hidden="true"
+              className="hidden rounded-md border border-default px-2 py-0.5 text-xs text-muted sm:block"
+            >
               /
             </kbd>
           )}
@@ -289,16 +343,25 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
 
       {searching ? (
         <section aria-label="Search results" className="mt-6">
-          <p role="status" aria-live="polite" className="mb-6 text-sm text-muted">
-            {results.length} {results.length === 1 ? "result" : "results"} for &ldquo;{deferredQuery.trim()}&rdquo;
+          <p
+            role="status"
+            aria-live="polite"
+            className="mb-6 text-sm text-muted"
+          >
+            {results.length} {results.length === 1 ? "result" : "results"} for
+            &ldquo;{deferredQuery.trim()}&rdquo;
           </p>
 
           {results.length > 0 ? (
             <PostGrid posts={results} highlight={highlight} />
           ) : (
             <div className="rounded-2xl border border-dashed border-default px-4 py-14 text-center">
-              <p className="font-heading text-lg font-bold">No articles found</p>
-              <p className="mt-1 text-sm text-muted">Check the spelling or browse a category instead.</p>
+              <p className="font-heading text-lg font-bold">
+                No articles found
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                Check the spelling or browse a category instead.
+              </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {categories.map((item) => (
                   <button
@@ -324,29 +387,34 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
           </section>
 
           {/* Category tabs: they stick below the header while the page scrolls */}
-          <div id="browse" className="sticky top-16 z-20 mt-10 scroll-mt-20 bg-canvas/95 py-3 backdrop-blur sm:mt-14">
-            <div className="flex items-center justify-center gap-2">
-              {(edges.left || edges.right) && (
-                <button
-                  type="button"
-                  aria-label="Previous categories"
-                  disabled={!edges.left}
-                  onClick={() => scrollTabs(-1)}
-                  className="grid size-10 shrink-0 place-items-center rounded-full border border-default bg-canvas shadow-sm hover:border-primary hover:text-primary disabled:opacity-30"
-                >
-                  <ChevronLeft className="size-5" aria-hidden="true" />
-                </button>
-              )}
+          <div
+            id="browse"
+            className="sticky top-20 z-20 mt-8 scroll-mt-24 py-3  sm:mt-14"
+          >
+            <div className="mx-auto flex w-full items-center gap-1 rounded-full border border-default bg-canvas p-1.5 shadow-lg shadow-black/5 md:w-4/5 lg:w-3/5">
+              <button
+                type="button"
+                aria-label="Previous categories"
+                disabled={!edges.left}
+                onClick={() => scrollTabs(-1)}
+                className="grid size-8 shrink-0 place-items-center text-muted transition hover:text-primary disabled:opacity-30 sm:size-10"
+              >
+                <ChevronLeft className="size-5" aria-hidden="true" />
+              </button>
 
               <div
                 ref={tabsRef}
                 role="tablist"
                 aria-label="Blog categories"
                 onKeyDown={onTabKeyDown}
-                className="relative inline-flex min-w-0 max-w-full gap-1 overflow-x-auto rounded-full border border-default bg-canvas p-1.5 shadow-lg shadow-black/5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                {[{ slug: "all", name: "All", count: posts.length }, ...categories].map((item) => {
-                  const selected = item.slug === (current ? current.slug : "all");
+                {[
+                  { slug: "all", name: "All", count: posts.length },
+                  ...categories,
+                ].map((item) => {
+                  const selected =
+                    item.slug === (current ? current.slug : "all");
                   return (
                     <button
                       key={item.slug}
@@ -357,34 +425,35 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
                       aria-controls="blog-panel"
                       tabIndex={selected ? 0 : -1}
                       onClick={() => setCategory(item.slug)}
-                      className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${
+                      className={`shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${
                         selected
-                          ? "bg-primary text-primary-foreground shadow-md"
+                          ? "bg-gradient-to-r from-primary to-primary/70 text-primary-foreground shadow-md shadow-primary/30"
                           : "text-muted hover:bg-primary/10 hover:text-primary"
                       }`}
                     >
                       {item.name}
-                      <span className="ml-2 text-xs opacity-70">{item.count}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {(edges.left || edges.right) && (
-                <button
-                  type="button"
-                  aria-label="Next categories"
-                  disabled={!edges.right}
-                  onClick={() => scrollTabs(1)}
-                  className="grid size-10 shrink-0 place-items-center rounded-full border border-default bg-canvas shadow-sm hover:border-primary hover:text-primary disabled:opacity-30"
-                >
-                  <ChevronRight className="size-5" aria-hidden="true" />
-                </button>
-              )}
+              <button
+                type="button"
+                aria-label="Next categories"
+                disabled={!edges.right}
+                onClick={() => scrollTabs(1)}
+                className="grid size-8 shrink-0 place-items-center text-muted transition hover:text-primary disabled:opacity-30 sm:size-10"
+              >
+                <ChevronRight className="size-5" aria-hidden="true" />
+              </button>
             </div>
           </div>
 
-          <div role="tabpanel" id="blog-panel" aria-labelledby={`tab-${current ? current.slug : "all"}`}>
+          <div
+            role="tabpanel"
+            id="blog-panel"
+            aria-labelledby={`tab-${current ? current.slug : "all"}`}
+          >
             {current ? (
               <PostSection
                 id={current.slug}
@@ -395,7 +464,13 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
               />
             ) : (
               <>
-                <PostSection id="latest" title="Latest Blogs" posts={posts.slice(0, STEP)} shown={STEP} onMore={() => undefined} />
+                <PostSection
+                  id="latest"
+                  title="Latest Blogs"
+                  posts={posts.slice(0, STEP)}
+                  shown={STEP}
+                  onMore={() => undefined}
+                />
                 {categories.map((item) => {
                   const list = byCategory.get(item.slug) ?? [];
                   if (list.length === 0) return null;
@@ -416,6 +491,6 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
           </div>
         </>
       )}
-    </div>
+    </Container>
   );
 }

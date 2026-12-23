@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
-import { buildGlossaryMatcher, type GlossaryMatcher } from "@/lib/glossary";
+import { buildGlossaryMatcher, type GlossaryMatcher } from "@/features/reader/lib/glossary";
 import { textOf, type DocMark, type DocNode } from "@/lib/content";
-import { CodeBlock } from "./code-block";
+import { CodeBlock } from "@/features/reader/components/code-block";
 
 const SAFE_HREF = /^(https?:\/\/|mailto:|\/|#)/i;
 const CLOUDINARY = "https://res.cloudinary.com/";
