@@ -15,18 +15,20 @@ export function BookmarkButton({ slug, title, variant = "icon", className = "" }
   const { has, toggle } = useBookmarks();
   const saved = has(slug);
 
-  if (variant === "full") {
+    if (variant === "full") {
     return (
       <button
         type="button"
         aria-pressed={saved}
+        aria-label={saved ? "Remove from saved" : "Save for later"}
+        title={saved ? "Remove from saved" : "Save for later"}
         onClick={() => toggle(slug)}
-        className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition ${
-          saved ? "border-primary bg-primary text-primary-foreground" : "border-default hover:border-primary hover:text-primary"
+        className={`inline-flex size-10 items-center justify-center gap-2 rounded-lg text-sm font-medium transition hover:bg-surface sm:w-auto sm:px-2 ${
+          saved ? "text-primary" : "hover:text-primary"
         } ${className}`}
       >
-        <Bookmark className={`size-4 ${saved ? "fill-current" : ""}`} aria-hidden="true" />
-        {saved ? "Saved" : "Save for later"}
+        <Bookmark className={`size-5 sm:size-4 ${saved ? "fill-current" : ""}`} aria-hidden="true" />
+        <span className="hidden sm:inline">{saved ? "Saved" : "Save for later"}</span>
       </button>
     );
   }

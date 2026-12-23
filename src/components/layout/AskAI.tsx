@@ -117,20 +117,21 @@ export default function AskAI({ inline, onAsk, onNavigate }: Props) {
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
+        aria-label="Ask AI"
         className={cn(
-          "group flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1.5 pl-1.5 pr-4 text-sm font-medium text-canvas transition hover:bg-primary/20",
+          "group flex h-10 w-10 items-center justify-center rounded-full border border-primary/40 bg-primary/10 p-0 text-sm font-medium text-canvas transition hover:bg-primary/20 sm:h-auto sm:w-auto sm:justify-start sm:gap-2 sm:py-1.5 sm:pl-1.5 sm:pr-4",
           open && "bg-primary/20"
         )}
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-primary to-fuchsia-500 text-primary-foreground transition-transform duration-300 group-hover:rotate-12">
           <Sparkles size={15} />
         </span>
-        Ask AI
+        <span className="hidden sm:inline">Ask AI</span>
       </button>
 
       <div
         className={cn(
-          "absolute right-0 top-full z-50 mt-4 w-[22rem] origin-top-right rounded-3xl border border-canvas/10 bg-foreground/95 p-5 shadow-2xl shadow-black/50 backdrop-blur-xl transition-all duration-200",
+          "fixed inset-x-4 top-[5.25rem] z-50 origin-top rounded-3xl border border-canvas/10 bg-foreground/95 p-5 shadow-2xl shadow-black/50 backdrop-blur-xl transition-all duration-200 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-4 sm:w-[22rem] sm:origin-top-right",
           open ? "visible scale-100 opacity-100" : "invisible scale-95 opacity-0"
         )}
       >

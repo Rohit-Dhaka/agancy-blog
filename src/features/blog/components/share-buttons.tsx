@@ -4,11 +4,20 @@ import { Check, Link2, Share2 } from "lucide-react";
 import { useState } from "react";
 import { Facebook, LinkedinIcon, WhatsApp, X } from "@/assets/icons/icons";
 
+// One column: icon on top, label below
 const item =
-  "flex flex-col items-center gap-1.5 whitespace-nowrap rounded-lg text-[11px] font-medium text-muted transition-all duration-300 hover:-translate-y-0.5 hover:text-foreground";
+  "group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl text-xs font-medium leading-none text-muted transition-colors hover:text-primary";
 
-// Fixed-height box so every label sits on the same line
-const iconBox = "grid size-5 place-items-center";
+// Same height for every icon, always centered. No border and no background.
+const circle =
+  "flex h-14 w-full items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5 group-active:scale-95";
+
+// Brand icons: every svg is forced to the same box, so none sits higher or lower
+const brandBox =
+  "flex size-8 items-center justify-center [&>svg]:block [&>svg]:h-8 [&>svg]:w-8 [&>svg]:shrink-0";
+
+// Share and copy icons (lucide) look larger than brand icons at the same size, so they are a bit smaller
+const lucideBox = "flex size-8 items-center justify-center [&>svg]:block [&>svg]:shrink-0";
 
 export function ShareButtons({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState(false);
@@ -46,40 +55,46 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
   }
 
   return (
-    <div className="flex w-full items-start justify-between gap-1">
-        <button type="button" onClick={share} className={item}>
-          <span className={iconBox}>
-            <Share2 className="size-5" aria-hidden="true" />
+    <div className="grid w-full grid-cols-4 gap-y-3">
+      <button type="button" onClick={share} aria-label="Share this article" className={item}>
+        <span className={circle}>
+          <span className={lucideBox}>
+            <Share2 className="size-7" aria-hidden="true" />
           </span>
-          Share
-        </button>
+        </span>
+        Share
+      </button>
 
-        {networks.map(({ name, Icon, href }) => (
-          <a
-            key={name}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Share on ${name}`}
-            className={item}
-          >
-            {/* X ka icon black hai, isliye dark mode mein white karte hain */}
+      {networks.map(({ name, Icon, href }) => (
+        <a
+          key={name}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Share on ${name}`}
+          className={item}
+        >
+          <span className={circle}>
+            {/* The X icon is black, so it is turned white in dark mode */}
             <span
               aria-hidden="true"
-              className={`${iconBox} [&>svg]:size-5 ${name === "X" ? "[html[data-theme=dark]_&]:invert" : ""}`}
+              className={`${brandBox} ${name === "X" ? "[html[data-theme=dark]_&]:invert" : ""}`}
             >
               <Icon />
             </span>
-            {name}
-          </a>
-        ))}
-
-        <button type="button" onClick={copy} className={item}>
-          <span className={iconBox}>
-            {copied ? <Check className="size-5" aria-hidden="true" /> : <Link2 className="size-5" aria-hidden="true" />}
           </span>
-          <span aria-live="polite">{copied ? "Copied" : "Copy Link"}</span>
-        </button>
+          {name}
+        </a>
+      ))}
+
+      <button type="button" onClick={copy} className={`${item} ${copied ? "text-success hover:text-success" : ""}`}>
+        <span className={circle}>
+          <span className={lucideBox}>
+            {copied ? <Check className="size-7" aria-hidden="true" /> : <Link2 className="size-7" aria-hidden="true" />}
+          </span>
+        </span>
+        <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
+      </button>
     </div>
   );
 }

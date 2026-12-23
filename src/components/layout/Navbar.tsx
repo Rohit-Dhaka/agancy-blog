@@ -12,6 +12,7 @@ import Container from "@/components/ui/Container";
 import MobileMenu from "./MobileMenu";
 import AskAI from "./AskAI";
 import Logo from "@/components/ui/Logo";
+import { SavedLink } from "@/features/bookmarks/components/saved-link";
 
 // Navbar ka background dark hai. Agar ulta dikhe to "light" kar do.
 const PREFERRED_VARIANT: "light" | "dark" = "dark";
@@ -20,7 +21,7 @@ const FALLBACK_VARIANT: "light" | "dark" = PREFERRED_VARIANT === "dark" ? "light
 /* ---------- Nav item (NavItem) ---------- */
 function NavItem({ title, hasDropdown, active }: { title: string; hasDropdown?: boolean; active?: boolean }) {
   return (
-    <div className={cn("flex cursor-pointer  items-center gap-1 text-sm font-medium transition hover:text-primary", active && "text-primary")}>
+    <div className={cn("flex cursor-pointer items-center gap-1 text-sm font-medium transition hover:text-primary", active && "text-primary")}>
       <span>{title}</span>
       {hasDropdown && <ChevronDown size={16} className={cn("transition-transform duration-300", active && "rotate-180")} />}
     </div>
@@ -244,7 +245,7 @@ function DesktopMenu() {
   const close = () => setActiveMenu(null);
 
   return (
-    <div className="hidden items-center gap-6 lg:flex">      
+    <div className="hidden items-center gap-6 lg:flex">
       <TopLink href="/about">About</TopLink>
 
       <div onMouseEnter={() => enter("services")} onMouseLeave={leave}>
@@ -268,6 +269,7 @@ function DesktopMenu() {
   );
 }
 
+/* ---------- Logo + "Blog" ---------- */
 function Brand({ logos }: { logos: ActiveLogos | null }) {
   const logo = logos?.[PREFERRED_VARIANT] ?? logos?.[FALLBACK_VARIANT] ?? null;
   const icon =
@@ -275,39 +277,46 @@ function Brand({ logos }: { logos: ActiveLogos | null }) {
   const mobileLogo = icon ?? logo;
 
   return (
-    <>
-      {/* Desktop: logo */}
-      <Link href="/" aria-label="Home" className="hidden shrink-0 items-center lg:flex">
+    <Link href="/" aria-label="Blog home" className="flex shrink-0 items-center gap-3">
+      {/* Desktop: full logo */}
+      <span className="hidden items-center lg:flex">
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={logo.url} alt={logo.alt || "Logo"} className="h-10 w-auto max-w-48 object-contain" />
         ) : (
           <Logo />
         )}
-      </Link>
+      </span>
 
-      {/* Mobile: icon (na ho to logo) */}
-      <Link href="/" aria-label="Home" className="flex shrink-0 items-center lg:hidden">
+      {/* Mobile: icon (or the logo if there is no icon) */}
+      <span className="flex items-center lg:hidden">
         {mobileLogo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={mobileLogo.url} alt={mobileLogo.alt || "Logo"} className="h-9 w-9 rounded-md object-contain" />
         ) : (
           <Logo />
         )}
-      </Link>
-    </>
+      </span>
+
+      <span aria-hidden="true" className="h-7 border-l border-canvas/30" />
+      <span className="font-heading text-2xl font-bold leading-none text-canvas">Blog</span>
+    </Link>
   );
 }
+
 /* ---------- Navbar ---------- */
 export default function Navbar({ logos }: { logos: ActiveLogos | null }) {
   return (
     <header className="sticky top-0 z-40 bg-foreground text-canvas">
-      <Container className="flex h-20  items-center justify-between">
+      <Container className="flex h-20 items-center justify-between">
         <Brand logos={logos} />
 
         <DesktopMenu />
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <div className="text-canvas sm:hidden">
+            <SavedLink />
+          </div>
           <div>
             <AskAI />
           </div>
@@ -324,232 +333,3 @@ export default function Navbar({ logos }: { logos: ActiveLogos | null }) {
     </header>
   );
 }
-
-
-
-// "use client";
-// import { useRef, useState } from "react";
-// import Link from "next/link";
-// import { usePathname } from "next/navigation";
-// import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
-// import { navServices, navSolutions, type NavService } from "@/lib/navbar-data";
-// import { site } from "@/lib/site";
-// import { config } from "@/lib/config";
-// import { cn } from "@/lib/utils";
-// import Container from "@/components/ui/Container";
-// import MobileMenu from "./MobileMenu";
-// import Logo from "@/components/ui/Logo";
-
-// /* ---------- Nav item (NavItem) ---------- */
-// function NavItem({ title, hasDropdown, active }: { title: string; hasDropdown?: boolean; active?: boolean }) {
-//   return (
-//     <div className={cn("flex cursor-pointer items-center gap-1 text-sm font-medium transition hover:text-primary", active && "text-primary")}>
-//       <span>{title}</span>
-//       {hasDropdown && <ChevronDown size={16} className={cn("transition-transform duration-300", active && "rotate-180")} />}
-//     </div>
-//   );
-// }
-
-// /* ---------- Simple top link ---------- */
-// function TopLink({ href, children, external }: { href: string; children: React.ReactNode; external?: boolean }) {
-//   const pathname = usePathname();
-//   const active = !external && (href === "/" ? pathname === "/" : pathname.startsWith(href));
-//   const cls = cn("text-sm font-medium transition hover:text-primary", active ? "text-primary" : "text-canvas");
-//   if (external) return <a href={href} className={cls}>{children}</a>;
-//   return <Link href={href} className={cls}>{children}</Link>;
-// }
-
-// /* ---------- Services mega menu ---------- */
-// function MegaMenu({ active, setActive, onNavigate }: { active: NavService; setActive: (s: NavService) => void; onNavigate: () => void }) {
-//   return (
-//     <div className="absolute left-0 top-full z-50 w-full border-t border-canvas/10 bg-foreground pb-6 text-canvas">
-//       <Container>
-//         <div className="flex justify-between gap-6">
-//           <div className="flex">
-//             <div className="border-r border-canvas/10 pr-6 pt-6">
-//               <p className="pb-4 text-xs uppercase tracking-wider text-canvas/60">Services</p>
-//               <div className="space-y-2">
-//                 {navServices.map((item) => {
-//                   const Icon = item.icon;
-//                   return (
-//                     <Link
-//                       key={item.id}
-//                       href={`/services/${item.id}`}
-//                       onClick={onNavigate}
-//                       onMouseEnter={() => setActive(item)}
-//                       className={cn(
-//                         "flex w-full items-center gap-3 rounded-full px-3 py-2 text-sm transition-all duration-300",
-//                         active.id === item.id ? "bg-primary text-primary-foreground" : "text-canvas/80 hover:bg-canvas/10"
-//                       )}
-//                     >
-//                       <Icon size={18} />
-//                       {item.title}
-//                     </Link>
-//                   );
-//                 })}
-//               </div>
-//             </div>
-
-//             <div className="pl-6">
-//               <p className="pb-4 pt-6 text-xs uppercase tracking-wider text-canvas/60">Capabilities</p>
-//               <div className="space-y-3">
-//                 {active.capabilities.map((c) => {
-//                   const Icon = c.icon;
-//                   return (
-//                     <Link
-//                       key={c.title}
-//                       href={`/services/${active.id}`}
-//                       onClick={onNavigate}
-//                       className="flex items-start gap-2 rounded-xl p-3 hover:bg-canvas/10"
-//                     >
-//                       <Icon size={18} className="mt-1 shrink-0" />
-//                       <div>
-//                         <h4 className="text-sm font-medium">{c.title}</h4>
-//                         <p className="pt-1 text-sm text-canvas/60">{c.description}</p>
-//                       </div>
-//                     </Link>
-//                   );
-//                 })}
-//               </div>
-//             </div>
-//           </div>
-
-//           <div className="mt-6 flex w-60 shrink-0 flex-col justify-between rounded-2xl bg-gradient-to-br from-primary to-primary/50 p-6 text-primary-foreground">
-//             <div className="flex items-center justify-between">
-//               <span className="rounded-full bg-canvas/20 px-3 py-1 text-xs">{active.card.badge}</span>
-//               <ArrowUpRight />
-//             </div>
-//             <div className="pt-16">
-//               <h3 className="pb-1 text-lg font-semibold">{active.card.title}</h3>
-//               <p className="pb-4 text-sm text-primary-foreground/80">{active.card.description}</p>
-//               <Link
-//                 href={`/services/${active.id}`}
-//                 onClick={onNavigate}
-//                 className="flex items-center justify-center rounded-lg bg-canvas py-2 text-sm font-medium text-foreground"
-//               >
-//                 {active.card.button}
-//               </Link>
-//             </div>
-//           </div>
-//         </div>
-//       </Container>
-//     </div>
-//   );
-// }
-
-// /* ---------- Solutions dropdown ---------- */
-// function SolutionsDropdown({ onNavigate }: { onNavigate: () => void }) {
-//   const { groups, featured } = navSolutions;
-//   return (
-//     <div className="absolute left-0 top-full z-50 w-full border-t border-canvas/10 bg-foreground pb-6 text-canvas">
-//       <Container>
-//         <div className="flex justify-between gap-6">
-//           <div className="flex">
-//             {groups.map((group, i) => (
-//               <div
-//                 key={group.title}
-//                 className={cn("min-w-56 pt-6 pr-6", i < groups.length - 1 && "mr-6 border-r border-canvas/10")}
-//               >
-//                 <h6 className="pb-2 text-xs uppercase tracking-wider text-canvas/60">{group.title}</h6>
-//                 {group.items.map(({ icon: Icon, title }) => (
-//                   <Link
-//                     key={title}
-//                     href="/solutions"
-//                     onClick={onNavigate}
-//                     className="mt-3 flex items-center gap-3 rounded-full px-4 py-2 text-sm text-canvas/80 transition hover:bg-canvas/10"
-//                   >
-//                     <Icon size={18} />
-//                     <span className="whitespace-nowrap">{title}</span>
-//                   </Link>
-//                 ))}
-//               </div>
-//             ))}
-//           </div>
-
-//           <div className="mt-6 flex w-60 shrink-0 flex-col justify-between rounded-2xl bg-gradient-to-br from-primary to-primary/50 p-5 text-primary-foreground">
-//             <div className="flex items-center justify-between">
-//               <span className="rounded-full bg-canvas/20 px-3 py-1 text-xs">{featured.label}</span>
-//               <ArrowUpRight />
-//             </div>
-//             <div className="pt-16">
-//               <h3 className="text-lg font-semibold">{featured.title}</h3>
-//               <p className="pb-3 pt-1 text-sm text-primary-foreground/80">{featured.description}</p>
-//               <Link
-//                 href={featured.link}
-//                 onClick={onNavigate}
-//                 className="flex items-center justify-center rounded-lg bg-canvas py-2 text-sm font-medium text-foreground transition hover:scale-[1.02]"
-//               >
-//                 {featured.button}
-//               </Link>
-//             </div>
-//           </div>
-//         </div>
-//       </Container>
-//     </div>
-//   );
-// }
-
-// /* ---------- Desktop menu ---------- */
-// function DesktopMenu() {
-//   const [activeMenu, setActiveMenu] = useState<"services" | "solutions" | null>(null);
-//   const [activeService, setActiveService] = useState<NavService>(navServices[0]);
-//   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-//   const enter = (menu: "services" | "solutions") => {
-//     if (timeoutRef.current) clearTimeout(timeoutRef.current);
-//     setActiveMenu(menu);
-//   };
-//   const leave = () => {
-//     timeoutRef.current = setTimeout(() => setActiveMenu(null), 150);
-//   };
-//   const close = () => setActiveMenu(null);
-
-//   return (
-//     <div className="hidden items-center gap-6 lg:flex">
-//       <TopLink href="/">Home</TopLink>
-//       <TopLink href="/about">About</TopLink>
-
-//       <div onMouseEnter={() => enter("services")} onMouseLeave={leave}>
-//         <Link href="/services" onClick={close}>
-//           <NavItem title="Services" hasDropdown active={activeMenu === "services"} />
-//         </Link>
-//         {activeMenu === "services" && <MegaMenu active={activeService} setActive={setActiveService} onNavigate={close} />}
-//       </div>
-
-//       <div onMouseEnter={() => enter("solutions")} onMouseLeave={leave}>
-//         <Link href="/solutions" onClick={close}>
-//           <NavItem title="Solutions" hasDropdown active={activeMenu === "solutions"} />
-//         </Link>
-//         {activeMenu === "solutions" && <SolutionsDropdown onNavigate={close} />}
-//       </div>
-
-//       <TopLink href="/portfolio">Portfolio</TopLink>
-//       <TopLink href={config.blogUrl} external>Blog</TopLink>
-//       <TopLink href="/contact">Contact</TopLink>
-//     </div>
-//   );
-// }
-
-// /* ---------- Navbar ---------- */
-// export default function Navbar() {
-//   return (
-//     <header className="sticky top-0 z-40 bg-foreground text-canvas">
-//       <Container className="flex h-20 items-center justify-between">
-//         <Logo />
-
-//         <DesktopMenu />
-
-//         <div className="flex items-center gap-4">
-//           <Link
-//             href="/contact"
-//             className="hidden items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 lg:flex"
-//           >
-//             Get a Quote
-//             <ArrowRight size={20} />
-//           </Link>
-//           <MobileMenu />
-//         </div>
-//       </Container>
-//     </header>
-//   );
-// }

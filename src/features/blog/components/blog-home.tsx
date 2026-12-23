@@ -109,41 +109,33 @@ interface PostSectionProps {
   id: string;
   title: string;
   posts: PostCard[];
-  shown: number;
-  onMore: () => void;
+  limit?: number;
+  onSeeAll?: () => void;
 }
 
-function PostSection({ id, title, posts, shown, onMore }: PostSectionProps) {
-  const visible = posts.slice(0, shown);
-  const left = posts.length - visible.length;
+function PostSection({ id, title, posts, limit, onSeeAll }: PostSectionProps) {
+  const visible = limit ? posts.slice(0, limit) : posts;
 
   return (
     <section aria-labelledby={`section-${id}`} className="mt-8 sm:mt-12">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-2 sm:mb-6">
-        <h2
-          id={`section-${id}`}
-          className="font-heading text-xl font-bold sm:text-2xl md:text-3xl"
-        >
+      <div className="mb-5 flex items-end justify-between gap-3 sm:mb-6">
+        <h2 id={`section-${id}`} className="font-heading text-xl font-bold sm:text-2xl md:text-3xl">
           {title}
         </h2>
-        <span className="text-sm text-muted">
-          {posts.length} {posts.length === 1 ? "article" : "articles"}
-        </span>
+
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="text-sm text-muted">
+            {posts.length} {posts.length === 1 ? "article" : "articles"}
+          </span>
+          {onSeeAll && posts.length > visible.length && (
+            <button type="button" onClick={onSeeAll} className="text-sm font-semibold text-primary hover:underline">
+              See all →
+            </button>
+          )}
+        </div>
       </div>
 
       <PostGrid posts={visible} />
-
-      {left > 0 && (
-        <div className="mt-8 flex justify-center">
-          <button
-            type="button"
-            onClick={onMore}
-            className="w-full rounded-full border border-primary px-6 py-2.5 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground sm:w-auto"
-          >
-            Show more ({left} left)
-          </button>
-        </div>
-      )}
     </section>
   );
 }
@@ -151,7 +143,7 @@ function PostSection({ id, title, posts, shown, onMore }: PostSectionProps) {
 export function BlogHome({ posts, categories }: BlogHomeProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
-  const [shown, setShown] = useState<Record<string, number>>({});
+  const [allLatest, setAllLatest] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
 
   // The results follow the typing without blocking it
@@ -264,12 +256,14 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  function showMore(id: string) {
-    setShown((previous) => ({
-      ...previous,
-      [id]: (previous[id] ?? STEP) + STEP,
-    }));
-  }
+function scrollToList() {
+  window.setTimeout(() => document.getElementById("blog-panel")?.scrollIntoView({ behavior: "smooth" }), 80);
+}
+
+function seeAll(slug: string) {
+  setCategory(slug);
+  scrollToList();
+}
 
   function onTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const ids = ["all", ...categories.map((item) => item.slug)];
@@ -449,46 +443,36 @@ export function BlogHome({ posts, categories }: BlogHomeProps) {
             </div>
           </div>
 
-          <div
-            role="tabpanel"
-            id="blog-panel"
-            aria-labelledby={`tab-${current ? current.slug : "all"}`}
-          >
-            {current ? (
-              <PostSection
-                id={current.slug}
-                title={current.name}
-                posts={byCategory.get(current.slug) ?? []}
-                shown={shown[current.slug] ?? STEP}
-                onMore={() => showMore(current.slug)}
-              />
-            ) : (
-              <>
-                <PostSection
-                  id="latest"
-                  title="Latest Blogs"
-                  posts={posts.slice(0, STEP)}
-                  shown={STEP}
-                  onMore={() => undefined}
-                />
-                {categories.map((item) => {
-                  const list = byCategory.get(item.slug) ?? [];
-                  if (list.length === 0) return null;
+       <div role="tabpanel" id="blog-panel" aria-labelledby={`tab-${current ? current.slug : "all"}`} className="scroll-mt-40">
+  {current ? (
+    <PostSection id={current.slug} title={current.name} posts={byCategory.get(current.slug) ?? []} />
+  ) : (
+    <>
+      <PostSection
+        id="latest"
+        title="Latest Blogs"
+        posts={posts}
+        limit={allLatest ? undefined : STEP}
+        onSeeAll={() => setAllLatest(true)}
+      />
+      {categories.map((item) => {
+        const list = byCategory.get(item.slug) ?? [];
+        if (list.length === 0) return null;
 
-                  return (
-                    <PostSection
-                      key={item.slug}
-                      id={item.slug}
-                      title={item.name}
-                      posts={list}
-                      shown={shown[item.slug] ?? STEP}
-                      onMore={() => showMore(item.slug)}
-                    />
-                  );
-                })}
-              </>
-            )}
-          </div>
+        return (
+          <PostSection
+            key={item.slug}
+            id={item.slug}
+            title={item.name}
+            posts={list}
+            limit={STEP}
+            onSeeAll={() => seeAll(item.slug)}
+          />
+        );
+      })}
+    </>
+  )}
+</div>
         </>
       )}
     </Container>

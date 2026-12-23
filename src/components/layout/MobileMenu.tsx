@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpRight,
+  Bookmark,
   BookOpen,
   Briefcase,
   ChevronDown,
@@ -215,6 +216,18 @@ export default function MobileMenu() {
                 <BookOpen size={20} className={iconCls} />
                 Blog
               </a>
+
+              {/* Saved articles (the list is kept in this browser) */}
+              <Link
+                href="/saved"
+                onClick={close}
+                aria-current={pathname === "/saved" ? "page" : undefined}
+                className={cn(linkCls, pathname === "/saved" && "text-primary")}
+              >
+                <Bookmark size={20} className={iconCls} />
+                Saved articles
+              </Link>
+
               <Link href="/contact" onClick={close} className={linkCls}>
                 <Mail size={20} className={iconCls} />
                 Contact

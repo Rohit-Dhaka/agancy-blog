@@ -175,11 +175,13 @@ export function ListenButton({ targetId, title }: ListenButtonProps) {
     return (
       <button
         type="button"
+        aria-label="Listen to article"
+        title="Listen to article"
         onClick={start}
-        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-default px-4 text-sm font-medium transition hover:border-primary hover:text-primary"
+        className="inline-flex size-10 items-center justify-center gap-2 rounded-lg text-sm font-medium transition hover:bg-surface hover:text-primary sm:w-auto sm:px-2"
       >
-        <Headphones className="size-4" aria-hidden="true" />
-        Listen to article
+        <Headphones className="size-5 sm:size-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Listen to article</span>
       </button>
     );
   }

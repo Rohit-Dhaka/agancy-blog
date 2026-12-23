@@ -69,7 +69,7 @@ export function BlogCard({ post, highlight = [] }: BlogCardProps) {
   const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
   return (
-    <article className={`group flex h-full flex-col rounded-3xl border border-default bg-canvas p-2.5 shadow-sm transition-all duration-500 ${ease} hover:shadow-lg`}>
+    <article className={`group flex h-full flex-col rounded-3xl border border-default bg-canvas  shadow-sm transition-all duration-500 ${ease} hover:shadow-lg`}>
       {/* Image */}
       <div className="relative isolate overflow-hidden rounded-2xl">
         <Link href={`/${post.slug}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] overflow-hidden bg-surface">

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronUp, List, Type, X } from "lucide-react";
+import { ChevronUp, List, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/features/blog/components/blog-card";
 import { useActiveHeading } from "@/features/reader/components/table-of-contents";
@@ -14,6 +14,8 @@ const EDGE = 8;
 const RADIUS = 22;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const STORAGE_KEY = "floating-pill-position-v2";
+// How far (in px) the sheet must be pulled down before it closes
+const CLOSE_DISTANCE = 80;
 
 type Point = { x: number; y: number };
 
@@ -30,6 +32,11 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
   const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
+
+  // Swipe-down to close the sheet
+  const sheetStart = useRef(0);
+  const [sheetY, setSheetY] = useState(0);
+  const [sheetDragging, setSheetDragging] = useState(false);
 
   const posRef = useRef<Point | null>(null);
   const drag = useRef({ startX: 0, startY: 0, originX: 0, originY: 0 });
@@ -137,6 +144,24 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
     }
   }
 
+  function onSheetDown(event: React.PointerEvent<HTMLDivElement>) {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    sheetStart.current = event.clientY;
+    setSheetDragging(true);
+  }
+
+  function onSheetMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!sheetDragging) return;
+    // Only downward movement counts
+    setSheetY(Math.max(0, event.clientY - sheetStart.current));
+  }
+
+  function onSheetUp() {
+    setSheetDragging(false);
+    if (sheetY > CLOSE_DISTANCE) setOpen(false);
+    setSheetY(0);
+  }
+
   function jumpTo(id: string) {
     const element = document.getElementById(id);
     setOpen(false);
@@ -146,8 +171,6 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
   }
 
   if (!pos) return null;
-
-  
 
   return (
     <div className="lg:hidden">
@@ -165,45 +188,51 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
           role="dialog"
           aria-modal="true"
           aria-label="Table of contents"
-          className={`absolute inset-x-0 bottom-0 flex max-h-[75vh] flex-col rounded-t-3xl bg-canvas shadow-2xl transition-transform duration-300 ease-out ${
+          style={{ transform: `translateY(${sheetY}px)`, transition: sheetDragging ? "none" : undefined }}
+          className={`absolute inset-x-0 bottom-0 flex max-h-[70vh] flex-col rounded-t-3xl bg-canvas shadow-2xl transition-transform duration-300 ease-out ${
             open ? "translate-y-0" : "translate-y-full"
           }`}
         >
-          <div aria-hidden="true" className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-default" />
-
-          <div className="flex items-center justify-between px-5 py-3">
-            <h2 className="font-heading text-lg font-bold">Table of contents</h2>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={() => setOpen(false)}
-              className="grid size-9 place-items-center rounded-full hover:bg-surface"
-            >
-              <X className="size-5" aria-hidden="true" />
-            </button>
+          {/* Drag area: swipe down here to close */}
+          <div
+            onPointerDown={onSheetDown}
+            onPointerMove={onSheetMove}
+            onPointerUp={onSheetUp}
+            onPointerCancel={onSheetUp}
+            style={{ touchAction: "none" }}
+            className="shrink-0 cursor-grab select-none active:cursor-grabbing"
+          >
+            <div aria-hidden="true" className="mx-auto mt-2 h-1.5 w-12 rounded-full bg-default" />
+            <div className="flex items-center justify-between px-4 pb-1 pt-1">
+              <h2 className="font-heading text-base font-bold">Contents</h2>
+              <button
+                type="button"
+                aria-label="Close"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => setOpen(false)}
+                className="grid size-8 place-items-center rounded-full hover:bg-surface"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-                  <div className="overflow-y-auto pb-8">
-            <details className="mx-3 mb-2 rounded-xl border border-default px-4">
-              <summary className="flex cursor-pointer list-none items-center gap-2 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                <Type className="size-4 text-primary" aria-hidden="true" />
-                Reading settings
-              </summary>
-              <div className="pt-1 pb-4">
-                <ReadingSettings inline />
-              </div>
-            </details>
+          <div className="overflow-y-auto pb-4">
+            {/* Theme and text size: always visible, one row */}
+                     <div className="mx-4 mb-3 border-b border-default pb-4 pt-1">
+              <ReadingSettings inline />
+            </div>
 
-            <ol className="space-y-1 px-3">
+            <ol className="px-2">
               {headings.map((heading) => {
                 const isActive = heading.id === activeId;
                 return (
-                  <li key={heading.id} className={heading.depth === 1 ? "ml-5" : ""}>
+                  <li key={heading.id} className={heading.depth === 1 ? "ml-4" : ""}>
                     <button
                       type="button"
                       onClick={() => jumpTo(heading.id)}
                       aria-current={isActive ? "location" : undefined}
-                      className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${
+                      className={`flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm ${
                         isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted hover:bg-surface"
                       }`}
                     >
@@ -224,7 +253,7 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
         </div>
       </div>
 
-       {/* The pill: arrow on top, small photo with a progress ring below */}
+      {/* The pill: arrow on top, small photo with a progress ring below */}
       <div
         aria-label="Reading progress"
         onPointerDown={onPointerDown}
@@ -232,7 +261,7 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         style={{ left: pos.x, top: pos.y, width: PILL_W, touchAction: "none" }}
-        className="fixed z-50 flex cursor-grab flex-col items-center  rounded-full bg-foreground p-1 text-canvas shadow-xl select-none active:cursor-grabbing"
+        className="fixed z-50 flex cursor-grab flex-col items-center rounded-full bg-foreground p-1 text-canvas shadow-xl select-none active:cursor-grabbing"
       >
         {headings.length > 0 && (
           <button
@@ -241,7 +270,7 @@ export function FloatingAuthor({ author, headings, targetId = "post-content" }: 
             aria-haspopup="dialog"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => setOpen(true)}
-            className="grid size- place-items-center rounded-full text-primary-foreground"
+            className="grid place-items-center rounded-full text-primary-foreground"
           >
             <ChevronUp className="size-10" aria-hidden="true" />
           </button>

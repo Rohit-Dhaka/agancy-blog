@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, X } from "lucide-react";
+import {  Clock, X, ArrowRight, Check, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -82,32 +82,55 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/* ---------- Need a website card ---------- */
+const CTA_POINTS = ["Website development", "Mobile apps and software", "SEO and speed optimization"];
+
 function CtaCard({ compact = false }: { compact?: boolean }) {
   return (
     <section
       aria-label="Start a project"
-      className="rounded-2xl bg-primary p-4 text-primary-foreground"
+      className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-foreground p-5 text-primary-foreground shadow-lg"
     >
-      <h2 className="font-heading text-lg font-bold">
+      {/* Soft glow shapes in the background */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-10 -z-10 size-40 rounded-full bg-canvas/20 blur-2xl motion-safe:animate-pulse"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-12 -left-8 -z-10 size-36 rounded-full bg-canvas/10 blur-2xl"
+      />
+
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas/20 px-3 py-1 text-xs font-medium backdrop-blur-sm">
+        <Sparkles className="size-3.5" aria-hidden="true" />
+        Free consultation
+      </span>
+
+      <h2 className="mt-3 font-heading text-xl font-bold leading-tight">
         Need a website like this?
       </h2>
-      <p className="mt-1 text-sm opacity-90">
-        Get a free consultation from our team.
+      <p className="mt-1.5 text-sm text-primary-foreground/85">
+        Tell us your idea. Our team will get back to you with a clear plan.
       </p>
+
       {!compact && (
-        <ul className="mt-2 text-sm opacity-90">
-          <li>Website development</li>
-          <li>Mobile apps and software</li>
-          <li>SEO and speed optimization</li>
+        <ul className="mt-4 space-y-2 text-sm">
+          {CTA_POINTS.map((point) => (
+            <li key={point} className="flex items-center gap-2">
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-canvas/20">
+                <Check className="size-3" aria-hidden="true" />
+              </span>
+              {point}
+            </li>
+          ))}
         </ul>
       )}
+
       <a
         href={`${WEBSITE_URL}/contact`}
-        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm font-semibold text-primary hover:opacity-90"
+        className="group mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-canvas px-4 py-2.5 text-sm font-semibold text-primary shadow-md transition hover:-translate-y-0.5 hover:shadow-xl"
       >
         Start your project
-        <ArrowRight className="size-4" aria-hidden="true" />
+        <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
       </a>
     </section>
   );
@@ -247,28 +270,21 @@ export default async function PostPage({ params }: Props) {
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-y border-default py-3">
-                <div className="flex items-center gap-3 text-sm text-muted">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="size-4" aria-hidden="true" />
-                    {post.readingTimeMinutes} min read
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="h-4 border-l border-default"
-                  />
-                  <ViewCount slug={post.slug} initial={post.views} />
-                </div>
+           <div className="flex items-center justify-between gap-3 text-sm text-muted">
+  <div className="flex items-center gap-2">
+    <span className="inline-flex items-center gap-1">
+      <Clock className="size-4" aria-hidden="true" />
+      {post.readingTimeMinutes} min
+    </span>
+    <span aria-hidden="true">·</span>
+    <ViewCount slug={post.slug} initial={post.views} />
+  </div>
 
-                <div className="flex items-center gap-2">
-                  <BookmarkButton
-                    slug={post.slug}
-                    title={post.title}
-                    variant="full"
-                  />
-                  <ListenButton targetId="post-content" title={post.title} />
-                </div>
-              </div>
+  <div className="flex items-center gap-1">
+    <BookmarkButton slug={post.slug} title={post.title} variant="full" />
+    <ListenButton targetId="post-content" title={post.title} />
+  </div>
+</div>
             </header>
 
             {cover && (
@@ -347,45 +363,42 @@ export default async function PostPage({ params }: Props) {
             className="hidden space-y-3 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <section
-              aria-label="Authors"
-              className="rounded-2xl border border-default p-4"
-            >
-              {post.authors.length === 0 ? (
-                <p className="font-heading font-bold">{SITE_NAME}</p>
-              ) : (
-                <div
-                  className={`flex gap-3 ${post.authors.length > 2 ? "flex-col items-start" : "items-center"}`}
-                >
-                  {/* Photos side by side, each one overlapping the one before it */}
-                  <div className="flex shrink-0 -space-x-3">
-                    {post.authors.map((author) => (
-                      <span
-                        key={author.slug}
-                        title={author.name}
-                        className="inline-flex rounded-full ring-2 ring-canvas"
-                      >
-                        <Avatar author={author} size={44} />
-                      </span>
-                    ))}
-                  </div>
+    aria-labelledby="article-authors"
+    className="rounded-2xl border border-default bg-surface p-4"
+  >
+    <h2
+      id="article-authors"
+      className="text-xs font-semibold uppercase tracking-wide text-muted"
+    >
+      {post.authors.length > 1 ? "Authors" : "Written by"}
+    </h2>
 
-                  <div className="min-w-0 space-y-1">
-                    {post.authors.map((author) => (
-                      <div key={author.slug} className="min-w-0">
-                        <p className="truncate text-sm leading-tight font-semibold">
-                          {author.name}
-                        </p>
-                        {author.role && (
-                          <p className="truncate text-xs text-muted">
-                            {author.role}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+    {post.authors.length === 0 ? (
+      <p className="mt-3 font-heading text-base font-bold text-foreground">
+        {SITE_NAME}
+      </p>
+    ) : (
+      <ul className="mt-3 space-y-3">
+        {post.authors.map((author) => (
+          <li key={author.slug} className="flex items-center gap-3">
+            <span className="inline-flex shrink-0 rounded-full ring-2 ring-primary/20">
+              <Avatar author={author} size={44} />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold leading-tight text-foreground">
+                {author.name}
+              </p>
+              {author.role && (
+                <p className="mt-0.5 truncate text-xs text-muted">
+                  {author.role}
+                </p>
               )}
-            </section>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
 
             {/* 2. Table of contents */}
             <TableOfContents headings={headings} />
