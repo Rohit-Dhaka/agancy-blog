@@ -20,7 +20,7 @@ const FALLBACK_VARIANT: "light" | "dark" = PREFERRED_VARIANT === "dark" ? "light
 /* ---------- Nav item (NavItem) ---------- */
 function NavItem({ title, hasDropdown, active }: { title: string; hasDropdown?: boolean; active?: boolean }) {
   return (
-    <div className={cn("flex cursor-pointer items-center gap-1 text-sm font-medium transition hover:text-primary", active && "text-primary")}>
+    <div className={cn("flex cursor-pointer  items-center gap-1 text-sm font-medium transition hover:text-primary", active && "text-primary")}>
       <span>{title}</span>
       {hasDropdown && <ChevronDown size={16} className={cn("transition-transform duration-300", active && "rotate-180")} />}
     </div>

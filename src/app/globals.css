@@ -263,3 +263,7 @@ html[data-theme="dark"] {
 .prose-post .glossary-term:focus .glossary-tip {
   display: block;
 }
+html,
+body {
+  overflow-x: clip;
+}

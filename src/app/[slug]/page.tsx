@@ -7,7 +7,7 @@ import { Avatar } from "@/features/blog/components/blog-card";
 import { BlogSlider } from "@/features/blog/components/blog-slider";
 import { FloatingAuthor } from "@/features/blog/components/floating-author";
 import { PostContent } from "@/features/reader/components/post-content";
-import { ReadingProgress } from "@/features/reader/components/reading-progress";
+
 import { ShareButtons } from "@/features/blog/components/share-buttons";
 import { TableOfContents } from "@/features/reader/components/table-of-contents";
 import { ViewCount } from "@/features/blog/components/view-count";
@@ -420,7 +420,7 @@ export default async function PostPage({ params }: Props) {
       {/* Mobile: draggable author, progress ring, percent aur contents ka arrow */}
       <FloatingAuthor author={post.authors[0]} headings={headings} />
       <SelectionToolbar targetId="post-content" title={post.title} url={url} />
-      <ReadingProgress targetId="post-content" />
+      
     </>
   );
 }
